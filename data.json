@@ -1,16 +1,31 @@
 {
-  "updated": "2026-11-27T20:35:00+02:00",
+  "updated": "2026-11-28T21:23:00+02:00",
   "platforms": {
-    "youtube": { "status": "connected" },
-    "instagram": { "status": "connected", "handle": "halfnhalf_toons", "url": "https://www.instagram.com/halfnhalf_toons/" },
-    "tiktok": { "status": "connected" },
+    "youtube": {
+      "status": "connected"
+    },
+    "instagram": {
+      "status": "connected",
+      "handle": "halfnhalf_toons",
+      "url": "https://www.instagram.com/halfnhalf_toons/"
+    },
+    "tiktok": {
+      "status": "connected"
+    },
     "facebook": {
       "status": "connected",
       "accounts": [
-        { "name": "صفحة كرة القدم", "url": "https://www.facebook.com/profile.php?id=61597107325340" }
+        {
+          "name": "صفحة كرة القدم",
+          "url": "https://www.facebook.com/profile.php?id=61597107325340"
+        }
       ]
     },
-    "x": { "status": "connected", "handle": "halfnhalf_toons", "url": "https://x.com/halfnhalf_toons" }
+    "x": {
+      "status": "connected",
+      "handle": "halfnhalf_toons",
+      "url": "https://x.com/halfnhalf_toons"
+    }
   },
   "published": [
     {
@@ -24,7 +39,9 @@
         "x": "https://x.com/halfnhalf_toons/status/2126306418215280708",
         "facebook": "https://www.facebook.com/reel/1147400451217517/"
       },
-      "notes": { "tiktok": "نُشر" }
+      "notes": {
+        "tiktok": "نُشر"
+      }
     },
     {
       "id": "V0001",
@@ -37,15 +54,86 @@
         "x": "https://x.com/halfnhalf_toons/status/2126306776111018343",
         "facebook": "https://www.facebook.com/reel/1961084075301901/"
       },
-      "notes": { "tiktok": "نُشر، قيد المراجعة" }
+      "notes": {
+        "tiktok": "نُشر، قيد المراجعة"
+      }
     },
     {
       "id": "FOOT-2026-11-27",
       "title": "كرة القدم — ٤ منشورات اليوم",
       "date": "2026-11-27",
       "kind": "كرة قدم",
-      "links": { "facebook": "https://www.facebook.com/profile.php?id=61597107325340" },
-      "notes": { "facebook": "جدولة يومية: ١٠ منشورات" }
+      "links": {
+        "facebook": "https://www.facebook.com/profile.php?id=61597107325340"
+      },
+      "notes": {
+        "facebook": "جدولة يومية: ١٠ منشورات"
+      }
+    },
+    {
+      "id": "E04",
+      "title": "E04",
+      "date": "2026-11-28 10:30",
+      "kind": "خيال",
+      "links": {
+        "youtube": "https://youtube.com/shorts/tHw4QEVjZMg",
+        "x": "https://x.com/halfnhalf_toons/status/2126598310161190988"
+      },
+      "notes": {
+        "instagram": "-",
+        "tiktok": "-",
+        "facebook": "-"
+      }
+    },
+    {
+      "id": "ISHARA",
+      "title": "ISHARA",
+      "date": "2026-11-28 12:00",
+      "links": {
+        "youtube": "https://youtube.com/shorts/Fptnw7gNo1I",
+        "x": "https://x.com/halfnhalf_toons/status/2126623012577542601"
+      },
+      "notes": {
+        "instagram": "-",
+        "tiktok": "-",
+        "facebook": "-"
+      }
+    },
+    {
+      "id": "MANTIS",
+      "title": "MANTIS",
+      "date": "2026-11-28 15:00",
+      "links": {
+        "youtube": "https://youtube.com/shorts/-yr2l-3njh8",
+        "tiktok": "https://www.tiktok.com/@halfnhalf_toons/video/7713199945196588310",
+        "x": "https://x.com/halfnhalf_toons/status/2126662479392735536",
+        "instagram": "https://www.instagram.com/halfnhalf_toons/reel/DgSUqh5yPat/",
+        "facebook": "https://www.facebook.com/reel/1972019823766480/"
+      }
+    },
+    {
+      "id": "TARDI",
+      "title": "TARDI",
+      "date": "2026-11-28 19:00",
+      "links": {
+        "youtube": "https://youtube.com/shorts/ve0_QwBuNj4",
+        "tiktok": "https://www.tiktok.com/@halfnhalf_toons/video/7713249012559645974",
+        "x": "https://x.com/halfnhalf_toons/status/2126722796390858941",
+        "facebook": "https://www.facebook.com/reel/1006869345251345/",
+        "instagram": "https://www.instagram.com/halfnhalf_toons/reel/DgSv21Jybwi/"
+      }
+    },
+    {
+      "id": "KOLA",
+      "title": "KOLA",
+      "date": "2026-11-28 21:00",
+      "links": {
+        "youtube": "https://youtube.com/shorts/SFccSykonz4",
+        "tiktok": "https://www.tiktok.com/@halfnhalf_toons/video/7713276426753002774",
+        "x": "https://x.com/halfnhalf_toons/status/2126752991537480150",
+        "instagram": "https://www.instagram.com/halfnhalf_toons/reel/DgS9KCdyfK3/",
+        "facebook": "https://www.facebook.com/reel/4424732497779811/"
+      }
     }
   ],
   "scheduled": [
@@ -53,17 +141,37 @@
       "id": "V0114",
       "title": "الشتاء",
       "date": "2026-11-28 09:00",
-      "platforms": ["youtube", "instagram", "tiktok", "facebook", "x"]
+      "platforms": [
+        "youtube",
+        "instagram",
+        "tiktok",
+        "facebook",
+        "x"
+      ]
     }
   ],
   "failed": [],
   "queue": [
-    { "id": "E02", "title": "ستيكمان — الحلقة ٢" },
-    { "id": "V0082", "title": "الديك" },
-    { "title": "فيديو علمي جديد" },
-    { "title": "فيسبوك: استطلاع أو صورة حقيقة" },
-    { "title": "إكس: منشور حقيقة نصية" },
-    { "title": "إنستغرام: كاروسيل حقائق الأخطبوط" }
+    {
+      "id": "E02",
+      "title": "ستيكمان — الحلقة ٢"
+    },
+    {
+      "id": "V0082",
+      "title": "الديك"
+    },
+    {
+      "title": "فيديو علمي جديد"
+    },
+    {
+      "title": "فيسبوك: استطلاع أو صورة حقيقة"
+    },
+    {
+      "title": "إكس: منشور حقيقة نصية"
+    },
+    {
+      "title": "إنستغرام: كاروسيل حقائق الأخطبوط"
+    }
   ],
   "errors": [
     {
