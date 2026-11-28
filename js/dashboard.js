@@ -113,7 +113,30 @@
     items.forEach(function (p) { box.appendChild(render(p)); });
   }
 
+  var lastData = null, activeKind = "";
+  function kindMatch(p) { return !activeKind || p.kind === activeKind; }
+  function buildFilter(d) {
+    var box = $("#kindFilter");
+    if (!box) return;
+    var kinds = [];
+    ["published", "scheduled", "queue", "failed"].forEach(function (k) {
+      (d[k] || []).forEach(function (p) { if (p.kind && kinds.indexOf(p.kind) < 0) kinds.push(p.kind); });
+    });
+    box.textContent = "";
+    if (!kinds.length) { box.hidden = true; return; }
+    box.hidden = false;
+    function mk(label, val) {
+      var b = h("button", { type: "button", class: "kchip" + (activeKind === val ? " on" : ""), text: label });
+      b.addEventListener("click", function () { activeKind = val; if (lastData) render(lastData); });
+      return b;
+    }
+    box.appendChild(mk("الكل", ""));
+    kinds.forEach(function (k) { box.appendChild(mk(k, k)); });
+  }
+
   function render(d) {
+    lastData = d;
+    buildFilter(d);
     var plats = $("#plats");
     plats.textContent = "";
     ORDER.forEach(function (k) { plats.appendChild(platCard(k, (d.platforms || {})[k])); });
@@ -124,18 +147,18 @@
     [kpi(pub.length, "منشور"), kpi(sch.length, "مجدول"), kpi(q.length, "في الانتظار"), kpi(fail.length, "فاشل")]
       .forEach(function (li) { kpis.appendChild(li); });
 
-    fill("#best", pub.filter(function (p) { return p.best; }),
+    fill("#best", pub.filter(function (p) { return p.best; }).filter(kindMatch),
       function (p) { return postCard(p, { best: true }); },
       "لم يُحدَّد أفضل محتوى بعد", "سيظهر هنا المحتوى الأعلى أداءً عند تحديده.");
-    fill("#published", pub, function (p) { return postCard(p); },
+    fill("#published", pub.filter(kindMatch), function (p) { return postCard(p); },
       "لا منشورات بعد", "ستظهر هنا المنشورات مع روابطها وتواريخها.");
-    fill("#scheduled", sch, function (p) { return postCard(p); },
+    fill("#scheduled", sch.filter(kindMatch), function (p) { return postCard(p); },
       "لا شيء مجدولًا", "ستظهر هنا المنشورات المجدولة القادمة.");
-    fill("#queue", q, function (p) { return postCard(p); },
+    fill("#queue", q.filter(kindMatch), function (p) { return postCard(p); },
       "القائمة فارغة", "ستظهر هنا العناصر بانتظار الجدولة أو النشر.");
-    fill("#failed", fail, function (p) { return postCard(p); },
+    fill("#failed", fail.filter(kindMatch), function (p) { return postCard(p); },
       "لا فشل", "أي نشر فاشل سيظهر هنا مع السبب.");
-    fill("#errors", d.errors || [], function (p) { return postCard(p); },
+    fill("#errors", (d.errors || []).filter(kindMatch), function (p) { return postCard(p); },
       "لا أخطاء", "سجل الأخطاء فارغ حاليًا.");
 
     var up = $("#updated");
