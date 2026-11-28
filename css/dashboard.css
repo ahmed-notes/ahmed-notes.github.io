@@ -35,3 +35,9 @@ a.pchip:hover{transform:translateY(-2px);border-color:var(--pc)}
 .fail-reason{color:#f87171;font-size:.85rem;margin:6px 0 0}
 .err-when{color:var(--muted);font-size:.8rem;direction:ltr;text-align:end}
 @media (max-width:820px){.kpis{grid-template-columns:repeat(2,1fr)}.dash{padding-top:110px}}
+
+/* kind filter */
+.kind-filter{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.kchip{padding:7px 16px;border-radius:99px;border:1px solid var(--card-b);background:var(--card);color:var(--muted);font:inherit;font-size:.88rem;cursor:pointer;transition:.2s}
+.kchip:hover{color:var(--text);border-color:var(--a)}
+.kchip.on{background:var(--a);border-color:var(--a);color:#04211d;font-weight:700}
