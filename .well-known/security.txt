@@ -1,0 +1,4 @@
+Contact: https://github.com/ahmed-notes/ahmed-notes.github.io/issues
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: ar, en
+Canonical: https://ahmed-notes.github.io/.well-known/security.txt
