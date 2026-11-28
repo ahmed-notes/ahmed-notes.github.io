@@ -44,3 +44,9 @@
 @media (prefers-reduced-motion:reduce){.split .w{opacity:1;transform:none;filter:none;animation:none!important}.curtain{display:none}}
 .courses>.empty-state,.projects>.empty-state,.services>.empty-state{grid-column:1/-1}
 .c404{text-align:center;margin-inline:auto}
+
+/* stronger contrast on request */
+@media (prefers-contrast:more){:root{--muted:#d3dcf2}:root[data-theme="light"]{--muted:#33406e}:focus-visible{outline-width:3px}}
+
+/* print: content only */
+@media print{#bg,.grain,.progress,.curtain,.glow,.nav,.top-btn,.toasts,.orb,#hero3d,.scroll-hint,.cmd,.modal,.kind-filter{display:none!important}body{background:#fff;color:#111}.reveal,.split .w{opacity:1!important;transform:none!important;filter:none!important}.section{break-inside:avoid}a{color:#111}}
