@@ -141,7 +141,7 @@
     plats.textContent = "";
     ORDER.forEach(function (k) { plats.appendChild(platCard(k, (d.platforms || {})[k])); });
 
-    var pub = d.published || [], sch = d.scheduled || [], q = d.queue || [], fail = d.failed || [];
+    var pub = (d.published || []).slice().reverse(), sch = d.scheduled || [], q = d.queue || [], fail = d.failed || [];
     var kpis = $("#kpis");
     kpis.textContent = "";
     [kpi(pub.length, "منشور"), kpi(sch.length, "مجدول"), kpi(q.length, "في الانتظار"), kpi(fail.length, "فاشل")]
@@ -163,12 +163,17 @@
 
     var up = $("#updated");
     if (d.updated) {
-      var label = d.updated;
+      var label = d.updated, relTxt = "";
       try {
         var dt = new Date(d.updated);
-        if (!isNaN(dt)) label = dt.toLocaleString("ar", { dateStyle: "medium", timeStyle: "short" });
+        if (!isNaN(dt)) {
+          label = dt.toLocaleString("ar", { dateStyle: "medium", timeStyle: "short" });
+          var sec = Math.max(0, Math.round((Date.now() - dt.getTime()) / 1000));
+          var rtf = new Intl.RelativeTimeFormat("ar", { numeric: "auto" });
+          relTxt = sec < 60 ? "الآن" : sec < 3600 ? rtf.format(-Math.round(sec / 60), "minute") : sec < 86400 ? rtf.format(-Math.round(sec / 3600), "hour") : rtf.format(-Math.round(sec / 86400), "day");
+        }
       } catch (e) {}
-      up.textContent = "آخر تحديث للبيانات: " + label;
+      up.textContent = "آخر تحديث للبيانات: " + label + (relTxt ? " (" + relTxt + ")" : "");
     } else up.textContent = "";
   }
 
@@ -196,6 +201,11 @@
       });
     });
   }
-  load();
-  setInterval(load, 300000);
+  function tick() {
+    var el = $("#lastCheck");
+    if (el) el.textContent = "آخر فحص تلقائي: " + new Date().toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" });
+  }
+  function loadTick() { load(); tick(); }
+  loadTick();
+  setInterval(loadTick, 300000);
 })();
