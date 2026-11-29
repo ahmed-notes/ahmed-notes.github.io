@@ -41,3 +41,5 @@ a.pchip:hover{transform:translateY(-2px);border-color:var(--pc)}
 .kchip{padding:7px 16px;border-radius:99px;border:1px solid var(--card-b);background:var(--card);color:var(--muted);font:inherit;font-size:.88rem;cursor:pointer;transition:.2s}
 .kchip:hover{color:var(--text);border-color:var(--a)}
 .kchip.on{background:var(--a);border-color:var(--a);color:#04211d;font-weight:700}
+
+.tick{font-size:.78rem;opacity:.8}
