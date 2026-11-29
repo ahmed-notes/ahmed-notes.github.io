@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; media-src 'none'; worker-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; media-src 'none'; worker-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0b1020">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1020">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7ff">
 <title>لوحة النشر | أحمد نوتس</title>
 <meta name="description" content="لوحة متابعة النشر على المنصات: الحالة، المنشور، المجدول، الفاشل، وسجل الأخطاء.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -35,6 +36,7 @@
         <h1 class="dash-title">لوحة <span class="grad">المنصات</span></h1>
       </div>
       <p class="muted updated" id="updated" role="status">جارٍ تحميل البيانات…</p>
+        <p class="muted tick" id="lastCheck"></p>
     </div>
 
     <section aria-label="حالة المنصات">
