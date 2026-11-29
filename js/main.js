@@ -43,6 +43,11 @@
     burger.setAttribute("aria-expanded", open ? "true" : "false");
   });
   $$("#links a").forEach(function (a) { a.addEventListener("click", function () { links.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); }); });
+  document.addEventListener("click", function (e) {
+    if (links.classList.contains("open") && !e.target.closest("#links") && !e.target.closest("#burger")) {
+      links.classList.remove("open"); burger.setAttribute("aria-expanded", "false");
+    }
+  });
   var lastY = 0, prog = $("#progress"), orbs = $$(".orb"), topBtn = $("#topBtn");
   var ticking = false;
   function onScroll() {
