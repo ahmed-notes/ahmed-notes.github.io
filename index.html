@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; media-src 'none'; worker-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; media-src 'none'; worker-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0b1020">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1020">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7ff">
 <title>أحمد نوتس | مساحة أحمد الرقمية</title>
 <meta name="description" content="مساحة أحمد الشخصية: دراسة وملخصات، عمل حر، ومشاريع. واجهة جاهزة والمحتوى يُضاف تباعًا.">
 <meta property="og:title" content="أحمد نوتس">
@@ -23,6 +24,7 @@
 <meta name="twitter:description" content="مساحة أحمد الشخصية: دراسة وملخصات، عمل حر، ومشاريع. واجهة جاهزة والمحتوى يُضاف تباعًا.">
 <meta name="twitter:image:alt" content="غلاف موقع أحمد نوتس">
 <link rel="canonical" href="https://ahmed-notes.github.io/">
+<link rel="alternate" hreflang="ar" href="https://ahmed-notes.github.io/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/extra.css">
@@ -137,7 +139,7 @@
   </section>
 </main>
 
-<footer class="footer"><p>© <span id="year"></span> أحمد نوتس</p><p class="muted kbd-hint">اضغط / أو Ctrl+K للبحث السريع</p><p class="muted">آخر تحديث: 2026-11-28</p><p class="muted"><a href="#top">للأعلى ↑</a></p></footer>
+<footer class="footer"><p>© <span id="year"></span> أحمد نوتس</p><p class="muted kbd-hint">اضغط / أو Ctrl+K للبحث السريع</p><p class="muted">آخر تحديث: 2026-11-29</p><p class="muted"><a href="#top">للأعلى ↑</a></p></footer>
 
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 <button class="top-btn" id="topBtn" type="button" aria-label="العودة للأعلى" title="للأعلى">↑</button>
@@ -155,7 +157,7 @@
 <div class="cmd" id="cmd" hidden>
   <div class="modal-backdrop" data-close-cmd></div>
   <div class="cmd-card" role="dialog" aria-modal="true" aria-label="بحث سريع">
-    <input id="cmdInput" type="search" placeholder="اكتب للبحث: مادة، مشروع، قسم..." autocomplete="off">
+    <input id="cmdInput" type="search" placeholder="اكتب للبحث: مادة، مشروع، قسم..." aria-label="بحث سريع في أقسام الموقع" autocomplete="off">
     <ul id="cmdList"></ul>
     <p class="muted hint">Esc للإغلاق • Enter للانتقال</p>
   </div>
