@@ -50,3 +50,6 @@
 
 /* print: content only */
 @media print{#bg,.grain,.progress,.curtain,.glow,.nav,.top-btn,.toasts,.orb,#hero3d,.scroll-hint,.cmd,.modal,.kind-filter{display:none!important}body{background:#fff;color:#111}.reveal,.split .w{opacity:1!important;transform:none!important;filter:none!important}.section{break-inside:avoid}a{color:#111}}
+
+/* keep anchored sections clear of the fixed nav */
+section[id]{scroll-margin-top:96px}
