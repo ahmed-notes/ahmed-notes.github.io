@@ -5,6 +5,7 @@
   "use strict";
   var cv = document.getElementById("hero3d");
   if (!cv || !cv.getContext) return;
+  if (navigator.connection && navigator.connection.saveData) return;
   var ctx = cv.getContext("2d");
   var root = document.documentElement;
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
