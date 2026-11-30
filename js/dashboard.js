@@ -66,6 +66,12 @@
     return h("div", { class: "plat reveal in", style: { "--pc": p.color } }, kids);
   }
 
+  function isToday(dateStr) {
+    if (!dateStr) return false;
+    var d = new Date(), pad = function (n) { return String(n).padStart(2, "0"); };
+    return dateStr.indexOf(d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate())) === 0;
+  }
+
   function chip(k, url, note) {
     var p = plat(k);
     var label = p.name + (note ? " • " + note : "");
@@ -93,7 +99,8 @@
         h("h3", { text: p.title || p.id || "عنصر" }),
         h("small", { class: "muted", text: [p.id, p.date, p.kind].filter(Boolean).join(" • ") })
       ]),
-      opts.best ? h("span", { class: "best-badge", text: "★ الأفضل" }) : null
+      opts.best ? h("span", { class: "best-badge", text: "★ الأفضل" }) : null,
+      isToday(p.date) ? h("span", { class: "new-badge", text: "جديد" }) : null
     ]);
     var kids = [head, chipsBox];
     if (p.reason) kids.push(h("p", { class: "fail-reason", text: p.reason }));
@@ -201,6 +208,27 @@
       });
     });
   }
+  var copyBtn = $("#copyBtn");
+  if (copyBtn) copyBtn.addEventListener("click", function () {
+    if (!lastData) return;
+    var d = lastData;
+    var lines = ["لوحة النشر — أحمد نوتس (" + (d.updated || "") + ")"];
+    ORDER.forEach(function (k) {
+      var p = plat(k), info = (d.platforms || {})[k] || {}, sInfo = st(info.status);
+      lines.push(p.name + ": " + sInfo.t);
+    });
+    lines.push("منشور: " + (d.published || []).length + " • مجدول: " + (d.scheduled || []).length + " • في الانتظار: " + (d.queue || []).length + " • فاشل: " + (d.failed || []).length);
+    var txt = lines.join("\n");
+    function done(okMsg) {
+      var old = copyBtn.textContent;
+      copyBtn.textContent = okMsg;
+      setTimeout(function () { copyBtn.textContent = old; }, 2000);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { done("نُسخ ✓"); }, function () { done("تعذّر النسخ"); });
+    } else done("تعذّر النسخ");
+  });
+
   function tick() {
     var el = $("#lastCheck");
     if (el) el.textContent = "آخر فحص تلقائي: " + new Date().toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" });
