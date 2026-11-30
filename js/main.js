@@ -125,6 +125,14 @@
     $(".close", modal).focus();
   }
   function closeModal() { modal.hidden = true; document.body.style.overflow = ""; if (lastFocus) lastFocus.focus(); }
+  modal.addEventListener("keydown", function (e) {
+    if (e.key !== "Tab") return;
+    var f = $$("button, a[href], input, textarea, select, [tabindex]", modal).filter(function (el) { return !el.disabled && el.offsetParent !== null; });
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
   $$("[data-close]", modal).forEach(function (b) { b.addEventListener("click", closeModal); });
 
   function emptyState(t, d) {
@@ -341,6 +349,7 @@
 
   /* animated network background (no libraries) */
   (function () {
+    if (navigator.connection && navigator.connection.saveData) return;
     var cv = $("#bg"), ctx = cv.getContext("2d"), pts = [], W, H, mouse = { x: -999, y: -999 }, asleep = false;
     var pulses = [];
     window.addEventListener("pointerdown", function (e) {
@@ -375,6 +384,7 @@
         if (pa <= 0) { pulses.splice(pi, 1); continue; }
         ctx.globalAlpha = pa * .6; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(pu.x, pu.y, pu.r, 0, 6.3); ctx.stroke(); ctx.lineWidth = 1;
       }
+      if (reduce) return;
       if (!document.hidden) requestAnimationFrame(draw); else asleep = true;
     }
     init(); window.addEventListener("resize", init);
