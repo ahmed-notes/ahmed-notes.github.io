@@ -43,3 +43,13 @@ a.pchip:hover{transform:translateY(-2px);border-color:var(--pc)}
 .kchip.on{background:var(--a);border-color:var(--a);color:#04211d;font-weight:700}
 
 .tick{font-size:.78rem;opacity:.8}
+
+/* today badge */
+.new-badge{font-size:.75rem;padding:3px 12px;border-radius:99px;background:color-mix(in srgb,var(--a) 18%,transparent);color:var(--a);font-weight:700;white-space:nowrap}
+
+/* sticky section nav */
+.dash-nav{position:sticky;top:76px;z-index:30;display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px;padding:10px 12px;border-radius:999px;background:var(--card);border:1px solid var(--card-b);backdrop-filter:blur(14px)}
+.dash-nav a{padding:6px 14px;border-radius:999px;color:var(--muted);font-size:.85rem;transition:.2s}
+.dash-nav a:hover{color:var(--text);background:color-mix(in srgb,var(--a) 14%,transparent)}
+
+.copy-btn{font-size:.82rem;padding:6px 16px}
