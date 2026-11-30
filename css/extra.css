@@ -53,3 +53,9 @@
 
 /* keep anchored sections clear of the fixed nav */
 section[id]{scroll-margin-top:96px}
+
+/* brand-tinted text selection */
+::selection{background:color-mix(in srgb,var(--a) 38%,transparent);color:var(--text)}
+
+/* remove double-tap delay on touch */
+a,button,[role="button"],input,select,textarea{touch-action:manipulation}
