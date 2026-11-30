@@ -18,6 +18,7 @@
 </head>
 <body>
 <a class="skip" href="#dash">تخطَّ إلى المحتوى</a>
+<noscript><p class="noscript-note">هذه اللوحة تحتاج جافاسكربت لقراءة data.json وعرضها.</p></noscript>
 <header class="nav">
   <a class="brand" href="/" aria-label="أحمد نوتس">
     <span class="logo">أ</span><span class="brand-text">أحمد <b>نوتس</b></span>
@@ -37,6 +38,7 @@
       </div>
       <p class="muted updated" id="updated" role="status">جارٍ تحميل البيانات…</p>
         <p class="muted tick" id="lastCheck"></p>
+        <button class="btn ghost copy-btn" id="copyBtn" type="button">نسخ ملخص</button>
     </div>
 
     <section aria-label="حالة المنصات">
@@ -49,32 +51,36 @@
 
     <div class="kind-filter" id="kindFilter" role="group" aria-label="تصفية حسب نوع المحتوى" hidden></div>
 
-    <section class="dash-sec" aria-labelledby="t-best">
+    <nav class="dash-nav" aria-label="أقسام اللوحة">
+      <a href="#sec-best">أفضل المحتوى</a><a href="#sec-pub">منشور</a><a href="#sec-sch">مجدول</a><a href="#sec-queue">في الانتظار</a><a href="#sec-fail">فاشل</a><a href="#sec-err">الأخطاء</a>
+    </nav>
+
+    <section class="dash-sec" id="sec-best" aria-labelledby="t-best">
       <h2 id="t-best">أفضل المحتوى</h2>
       <div class="posts" id="best"></div>
     </section>
 
-    <section class="dash-sec" aria-labelledby="t-pub">
+    <section class="dash-sec" id="sec-pub" aria-labelledby="t-pub">
       <h2 id="t-pub">منشور</h2>
       <div class="posts" id="published"></div>
     </section>
 
-    <section class="dash-sec" aria-labelledby="t-sch">
+    <section class="dash-sec" id="sec-sch" aria-labelledby="t-sch">
       <h2 id="t-sch">مجدول</h2>
       <div class="posts" id="scheduled"></div>
     </section>
 
-    <section class="dash-sec" aria-labelledby="t-queue">
+    <section class="dash-sec" id="sec-queue" aria-labelledby="t-queue">
       <h2 id="t-queue">في الانتظار</h2>
       <div class="posts" id="queue"></div>
     </section>
 
-    <section class="dash-sec" aria-labelledby="t-fail">
+    <section class="dash-sec" id="sec-fail" aria-labelledby="t-fail">
       <h2 id="t-fail">فاشل</h2>
       <div class="posts" id="failed"></div>
     </section>
 
-    <section class="dash-sec" aria-labelledby="t-err">
+    <section class="dash-sec" id="sec-err" aria-labelledby="t-err">
       <h2 id="t-err">سجل الأخطاء</h2>
       <div class="posts" id="errors"></div>
     </section>
