@@ -2,6 +2,7 @@
 (function () {
   "use strict";
   var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   function h(tag, props, kids) {
     var e = document.createElement(tag);
     if (props) Object.keys(props).forEach(function (k) {
@@ -63,7 +64,27 @@
       if (a && ok(a.url)) kids.push(h("a", { class: "plat-link", href: a.url, target: "_blank", rel: "noopener noreferrer", text: (a.name || "صفحة") + " ↗" }));
     });
     if (info.note) kids.push(h("p", { class: "muted plat-note", text: info.note }));
-    return h("div", { class: "plat reveal in", style: { "--pc": p.color } }, kids);
+    var card = h("div", { class: "plat reveal in", role: "button", tabindex: "0", "aria-pressed": activePlat === k ? "true" : "false", style: { "--pc": p.color } }, kids);
+    if (activePlat === k) card.classList.add("on");
+    function togglePlat() {
+      activePlat = activePlat === k ? "" : k;
+      if (lastData) render(lastData);
+    }
+    card.addEventListener("click", togglePlat);
+    card.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); togglePlat(); }
+    });
+    return card;
+  }
+
+  function relOf(ts) {
+    try {
+      var dt = new Date(ts);
+      if (isNaN(dt)) return "";
+      var sec = Math.max(0, Math.round((Date.now() - dt.getTime()) / 1000));
+      var rtf = new Intl.RelativeTimeFormat("ar", { numeric: "auto" });
+      return sec < 60 ? "الآن" : sec < 3600 ? rtf.format(-Math.round(sec / 60), "minute") : sec < 86400 ? rtf.format(-Math.round(sec / 3600), "hour") : rtf.format(-Math.round(sec / 86400), "day");
+    } catch (e) { return ""; }
   }
 
   function isToday(dateStr) {
@@ -105,7 +126,10 @@
     var kids = [head, chipsBox];
     if (p.reason) kids.push(h("p", { class: "fail-reason", text: p.reason }));
     if (p.message) kids.push(h("p", { class: "fail-reason", text: p.message }));
-    if (p.ts) kids.push(h("p", { class: "err-when", text: p.ts }));
+    if (p.ts) {
+      var relTs = relOf(p.ts);
+      kids.push(h("p", { class: "err-when", text: p.ts + (relTs ? " (" + relTs + ")" : "") }));
+    }
     return h("article", { class: "post reveal in" }, kids);
   }
 
@@ -120,7 +144,11 @@
     items.forEach(function (p) { box.appendChild(render(p)); });
   }
 
-  var lastData = null, activeKind = "";
+  var lastData = null, activeKind = "", activePlat = "";
+  function platMatch(p) {
+    if (!activePlat) return true;
+    return !!(p.links && p.links[activePlat]) || (p.platforms || []).indexOf(activePlat) >= 0 || !!(p.notes && p.notes[activePlat]);
+  }
   function kindMatch(p) { return !activeKind || p.kind === activeKind; }
   function buildFilter(d) {
     var box = $("#kindFilter");
@@ -133,7 +161,7 @@
     if (!kinds.length) { box.hidden = true; return; }
     box.hidden = false;
     function mk(label, val) {
-      var b = h("button", { type: "button", class: "kchip" + (activeKind === val ? " on" : ""), text: label });
+      var b = h("button", { type: "button", class: "kchip" + (activeKind === val ? " on" : ""), "aria-pressed": activeKind === val ? "true" : "false", text: label });
       b.addEventListener("click", function () { activeKind = val; if (lastData) render(lastData); });
       return b;
     }
@@ -154,19 +182,26 @@
     [kpi(pub.length, "منشور"), kpi(sch.length, "مجدول"), kpi(q.length, "في الانتظار"), kpi(fail.length, "فاشل")]
       .forEach(function (li) { kpis.appendChild(li); });
 
-    fill("#best", pub.filter(function (p) { return p.best; }).filter(kindMatch),
+    fill("#best", pub.filter(function (p) { return p.best; }).filter(kindMatch).filter(platMatch),
       function (p) { return postCard(p, { best: true }); },
       "لم يُحدَّد أفضل محتوى بعد", "سيظهر هنا المحتوى الأعلى أداءً عند تحديده.");
-    fill("#published", pub.filter(kindMatch), function (p) { return postCard(p); },
+    fill("#published", pub.filter(kindMatch).filter(platMatch), function (p) { return postCard(p); },
       "لا منشورات بعد", "ستظهر هنا المنشورات مع روابطها وتواريخها.");
-    fill("#scheduled", sch.filter(kindMatch), function (p) { return postCard(p); },
+    fill("#scheduled", sch.filter(kindMatch).filter(platMatch), function (p) { return postCard(p); },
       "لا شيء مجدولًا", "ستظهر هنا المنشورات المجدولة القادمة.");
-    fill("#queue", q.filter(kindMatch), function (p) { return postCard(p); },
+    fill("#queue", q.filter(kindMatch).filter(platMatch), function (p) { return postCard(p); },
       "القائمة فارغة", "ستظهر هنا العناصر بانتظار الجدولة أو النشر.");
-    fill("#failed", fail.filter(kindMatch), function (p) { return postCard(p); },
+    fill("#failed", fail.filter(kindMatch).filter(platMatch), function (p) { return postCard(p); },
       "لا فشل", "أي نشر فاشل سيظهر هنا مع السبب.");
-    fill("#errors", (d.errors || []).filter(kindMatch), function (p) { return postCard(p); },
+    fill("#errors", (d.errors || []).filter(kindMatch).filter(platMatch), function (p) { return postCard(p); },
       "لا أخطاء", "سجل الأخطاء فارغ حاليًا.");
+
+    var navCounts = { "sec-best": pub.filter(function (p) { return p.best; }).length, "sec-pub": pub.length, "sec-sch": sch.length, "sec-queue": q.length, "sec-fail": fail.length, "sec-err": (d.errors || []).length };
+    $$(".dash-nav a").forEach(function (a) {
+      var id = (a.getAttribute("href") || "").slice(1);
+      if (!a.dataset.base) a.dataset.base = a.textContent;
+      a.textContent = a.dataset.base + " " + (navCounts[id] != null ? navCounts[id] : 0);
+    });
 
     var up = $("#updated");
     if (d.updated) {
@@ -180,7 +215,10 @@
           relTxt = sec < 60 ? "الآن" : sec < 3600 ? rtf.format(-Math.round(sec / 60), "minute") : sec < 86400 ? rtf.format(-Math.round(sec / 3600), "hour") : rtf.format(-Math.round(sec / 86400), "day");
         }
       } catch (e) {}
-      up.textContent = "آخر تحديث للبيانات: " + label + (relTxt ? " (" + relTxt + ")" : "");
+      var stale = false;
+      try { var dt2 = new Date(d.updated); stale = !isNaN(dt2) && (Date.now() - dt2.getTime()) > 48 * 3600 * 1000; } catch (e) {}
+      up.textContent = "آخر تحديث للبيانات: " + label + (relTxt ? " (" + relTxt + ")" : "") + (stale ? " — قد تكون غير محدّثة" : "");
+      up.classList.toggle("stale", stale);
     } else up.textContent = "";
   }
 
@@ -231,8 +269,13 @@
 
   function tick() {
     var el = $("#lastCheck");
-    if (el) el.textContent = "آخر فحص تلقائي: " + new Date().toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" });
+    if (el) el.textContent = "آخر فحص تلقائي: " + new Date().toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" }) + " • اضغط R للتحديث";
   }
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || "")) return;
+    if (e.key === "r" || e.key === "R" || e.key === "ق") loadTick();
+  });
   function loadTick() { load(); tick(); }
   loadTick();
   setInterval(loadTick, 300000);
