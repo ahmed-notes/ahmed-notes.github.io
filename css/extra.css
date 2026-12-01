@@ -59,3 +59,11 @@ section[id]{scroll-margin-top:96px}
 
 /* remove double-tap delay on touch */
 a,button,[role="button"],input,select,textarea{touch-action:manipulation}
+
+/* Round 7: password show/hide toggle */
+.has-pw-toggle{position:relative}
+.has-pw-toggle input[type=password],.has-pw-toggle input[type=text]{padding-inline-end:64px}
+.pw-toggle{position:absolute;inset-inline-end:6px;bottom:6px;background:none;border:1px solid var(--line,#333);border-radius:8px;color:inherit;font:inherit;font-size:.8rem;padding:4px 8px;cursor:pointer;opacity:.75}
+.pw-toggle:hover,.pw-toggle:focus-visible{opacity:1}
+/* smooth theme transition (added after first paint via .ready) */
+html.ready body{transition:background-color .35s ease,color .35s ease}
