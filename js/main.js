@@ -87,7 +87,7 @@
       var hay = [c.name, c.en, c.desc].concat(c.tags, c.notes.map(function (n) { return n.title + " " + n.tags.join(" "); })).join(" ").toLowerCase();
       if (q && hay.indexOf(q) < 0) return;
       shown++;
-      var card = h("button", { class: "course tilt reveal in", type: "button", style: { "--cc": c.color }, "aria-label": "افتح ملخصات " + c.name }, [
+      var card = h("button", { class: "course tilt reveal in", type: "button", style: { "--cc": c.color }, "aria-label": "افتح ملخصات " + c.name, "aria-haspopup": "dialog" }, [
         h("div", { class: "c-ico", text: c.ico }),
         h("h3", { text: c.name }),
         h("div", { class: "en", text: c.en }),
@@ -227,6 +227,21 @@
     else copy();
   });
   $$("[data-toast]").forEach(function (a) { a.addEventListener("click", function () { toast(a.dataset.toast); }); });
+  /* show/hide password toggles (vault) */
+  $$("input[type=password]").forEach(function (inp) {
+    var b = h("button", { type: "button", class: "pw-toggle", text: "إظهار", "aria-label": "إظهار كلمة السر" });
+    b.addEventListener("click", function () {
+      var show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      b.textContent = show ? "إخفاء" : "إظهار";
+      b.setAttribute("aria-label", (show ? "إخفاء" : "إظهار") + " كلمة السر");
+      inp.focus();
+    });
+    var wrap = inp.parentElement;
+    wrap.classList.add("has-pw-toggle");
+    wrap.appendChild(b);
+  });
+  document.documentElement.classList.add("ready");
   $("#year").textContent = new Date().getFullYear();
 
   /* command palette */
