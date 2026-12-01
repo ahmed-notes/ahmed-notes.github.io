@@ -53,3 +53,17 @@ a.pchip:hover{transform:translateY(-2px);border-color:var(--pc)}
 .dash-nav a:hover{color:var(--text);background:color-mix(in srgb,var(--a) 14%,transparent)}
 
 .copy-btn{font-size:.82rem;padding:6px 16px}
+
+/* Round 7 */
+.plat{cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
+.plat:hover{transform:translateY(-2px)}
+.plat.on{outline:2px solid var(--pc,#888);outline-offset:2px}
+.plat:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.updated.stale{color:#fbbf24}
+@media print{
+  .dash-nav,.kind-filter,.copy-btn,#copySummary,.pw-toggle{display:none!important}
+  .plats,.kpis{grid-template-columns:repeat(2,1fr)}
+  .posts{display:block}
+  .post{break-inside:avoid;margin-bottom:12px}
+  .plat{transform:none;cursor:default}
+}
