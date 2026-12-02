@@ -20,6 +20,7 @@
   /* toasts */
   function toast(msg) {
     var box = $("#toasts");
+    if (box && !box.getAttribute("aria-live")) { box.setAttribute("aria-live", "polite"); box.setAttribute("role", "status"); }
     var t = h("div", { class: "toast", text: msg });
     box.appendChild(t);
     t.addEventListener("click", function () { t.classList.add("out"); setTimeout(function () { t.remove(); }, 350); });
@@ -301,6 +302,23 @@
       a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
     }
+    var encInput = $("#encFile");
+    if (encInput) {
+      var zone = encInput.closest(".fld");
+      ["dragenter", "dragover"].forEach(function (ev) {
+        zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.add("dragover"); });
+      });
+      ["dragleave", "drop"].forEach(function (ev) {
+        zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.remove("dragover"); });
+      });
+      zone.addEventListener("drop", function (e) {
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+          encInput.files = e.dataTransfer.files;
+          toast("تم اختيار الملف: " + e.dataTransfer.files[0].name);
+        }
+      });
+    }
+
     var pw = $("#encPw"), bar = $("#strBar");
     pw.addEventListener("input", function () {
       var v = pw.value, sc = 0;
