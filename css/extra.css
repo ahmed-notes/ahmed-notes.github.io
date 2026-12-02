@@ -67,3 +67,9 @@ a,button,[role="button"],input,select,textarea{touch-action:manipulation}
 .pw-toggle:hover,.pw-toggle:focus-visible{opacity:1}
 /* smooth theme transition (added after first paint via .ready) */
 html.ready body{transition:background-color .35s ease,color .35s ease}
+
+/* Round 8: dashboard search + drag-over highlight */
+.dash-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.dash-search{flex:1;min-width:200px;background:var(--card,#141a2e);border:1px solid var(--line,#333);border-radius:12px;color:inherit;font:inherit;padding:10px 14px}
+.dash-search:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+.fld.dragover input{border-style:dashed;border-color:currentColor}
