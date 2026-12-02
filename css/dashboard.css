@@ -67,3 +67,6 @@ a.pchip:hover{transform:translateY(-2px);border-color:var(--pc)}
   .post{break-inside:avoid;margin-bottom:12px}
   .plat{transform:none;cursor:default}
 }
+
+/* Round 8: render big sections lazily */
+section.dash-sec{content-visibility:auto;contain-intrinsic-size:auto 420px}
