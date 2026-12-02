@@ -130,7 +130,7 @@
       var relTs = relOf(p.ts);
       kids.push(h("p", { class: "err-when", text: p.ts + (relTs ? " (" + relTs + ")" : "") }));
     }
-    return h("article", { class: "post reveal in" }, kids);
+    return h("article", { class: "post reveal in", role: "listitem" }, kids);
   }
 
   function kpi(n, label) {
@@ -139,12 +139,17 @@
 
   function fill(id, items, render, emptyTitle, emptyDesc) {
     var box = $(id);
+    box.setAttribute("role", "list");
     box.textContent = "";
     if (!items || !items.length) { box.appendChild(empty(emptyTitle, emptyDesc)); return; }
     items.forEach(function (p) { box.appendChild(render(p)); });
   }
 
-  var lastData = null, activeKind = "", activePlat = "";
+  var lastData = null, activeKind = "", activePlat = "", searchTerm = "";
+  function titleMatch(p) {
+    if (!searchTerm) return true;
+    return (p.title || "").toLowerCase().indexOf(searchTerm) >= 0;
+  }
   function platMatch(p) {
     if (!activePlat) return true;
     return !!(p.links && p.links[activePlat]) || (p.platforms || []).indexOf(activePlat) >= 0 || !!(p.notes && p.notes[activePlat]);
@@ -157,6 +162,11 @@
     ["published", "scheduled", "queue", "failed"].forEach(function (k) {
       (d[k] || []).forEach(function (p) { if (p.kind && kinds.indexOf(p.kind) < 0) kinds.push(p.kind); });
     });
+    var counts = {};
+    ["published", "scheduled", "queue", "failed"].forEach(function (k) {
+      (d[k] || []).forEach(function (p) { if (p.kind) counts[p.kind] = (counts[p.kind] || 0) + 1; });
+    });
+    var total = 0; kinds.forEach(function (k) { total += counts[k] || 0; });
     box.textContent = "";
     if (!kinds.length) { box.hidden = true; return; }
     box.hidden = false;
@@ -165,8 +175,8 @@
       b.addEventListener("click", function () { activeKind = val; if (lastData) render(lastData); });
       return b;
     }
-    box.appendChild(mk("الكل", ""));
-    kinds.forEach(function (k) { box.appendChild(mk(k, k)); });
+    box.appendChild(mk("الكل " + total, ""));
+    kinds.forEach(function (k) { box.appendChild(mk(k + " " + (counts[k] || 0), k)); });
   }
 
   function render(d) {
@@ -182,18 +192,18 @@
     [kpi(pub.length, "منشور"), kpi(sch.length, "مجدول"), kpi(q.length, "في الانتظار"), kpi(fail.length, "فاشل")]
       .forEach(function (li) { kpis.appendChild(li); });
 
-    fill("#best", pub.filter(function (p) { return p.best; }).filter(kindMatch).filter(platMatch),
+    fill("#best", pub.filter(function (p) { return p.best; }).filter(kindMatch).filter(platMatch).filter(titleMatch),
       function (p) { return postCard(p, { best: true }); },
       "لم يُحدَّد أفضل محتوى بعد", "سيظهر هنا المحتوى الأعلى أداءً عند تحديده.");
-    fill("#published", pub.filter(kindMatch).filter(platMatch), function (p) { return postCard(p); },
+    fill("#published", pub.filter(kindMatch).filter(platMatch).filter(titleMatch), function (p) { return postCard(p); },
       "لا منشورات بعد", "ستظهر هنا المنشورات مع روابطها وتواريخها.");
-    fill("#scheduled", sch.filter(kindMatch).filter(platMatch), function (p) { return postCard(p); },
+    fill("#scheduled", sch.filter(kindMatch).filter(platMatch).filter(titleMatch), function (p) { return postCard(p); },
       "لا شيء مجدولًا", "ستظهر هنا المنشورات المجدولة القادمة.");
-    fill("#queue", q.filter(kindMatch).filter(platMatch), function (p) { return postCard(p); },
+    fill("#queue", q.filter(kindMatch).filter(platMatch).filter(titleMatch), function (p) { return postCard(p); },
       "القائمة فارغة", "ستظهر هنا العناصر بانتظار الجدولة أو النشر.");
-    fill("#failed", fail.filter(kindMatch).filter(platMatch), function (p) { return postCard(p); },
+    fill("#failed", fail.filter(kindMatch).filter(platMatch).filter(titleMatch), function (p) { return postCard(p); },
       "لا فشل", "أي نشر فاشل سيظهر هنا مع السبب.");
-    fill("#errors", (d.errors || []).filter(kindMatch).filter(platMatch), function (p) { return postCard(p); },
+    fill("#errors", (d.errors || []).filter(kindMatch).filter(platMatch).filter(titleMatch), function (p) { return postCard(p); },
       "لا أخطاء", "سجل الأخطاء فارغ حاليًا.");
 
     var navCounts = { "sec-best": pub.filter(function (p) { return p.best; }).length, "sec-pub": pub.length, "sec-sch": sch.length, "sec-queue": q.length, "sec-fail": fail.length, "sec-err": (d.errors || []).length };
@@ -276,6 +286,33 @@
     if (/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || "")) return;
     if (e.key === "r" || e.key === "R" || e.key === "ق") loadTick();
   });
+
+  var searchBox = $("#dashSearch");
+  if (searchBox) {
+    searchBox.addEventListener("input", function () {
+      searchTerm = searchBox.value.trim().toLowerCase();
+      if (lastData) render(lastData);
+    });
+  }
+
+  var exportBtn = $("#exportJson");
+  if (exportBtn) {
+    exportBtn.addEventListener("click", function () {
+      if (!lastRaw) return;
+      var blob = new Blob([lastRaw], { type: "application/json" });
+      var u = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = u; a.download = "data-" + new Date().toISOString().slice(0, 10) + ".json";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+    });
+  }
+
+  /* تحديث الأوقات النسبية كل دقيقة (يتوقف أثناء الكتابة) */
+  setInterval(function () {
+    if (!lastData) return;
+    if (/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || "")) return;
+    render(lastData);
+  }, 60000);
   function loadTick() { load(); tick(); }
   loadTick();
   setInterval(loadTick, 300000);
