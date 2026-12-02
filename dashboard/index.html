@@ -39,6 +39,7 @@
       <p class="muted updated" id="updated" role="status">جارٍ تحميل البيانات…</p>
         <p class="muted tick" id="lastCheck"></p>
         <button class="btn ghost copy-btn" id="copyBtn" type="button">نسخ ملخص</button>
+        <button class="btn ghost copy-btn" id="exportJson" type="button">تصدير JSON</button>
     </div>
 
     <section aria-label="حالة المنصات">
@@ -49,7 +50,10 @@
       <ul class="kpis" id="kpis"></ul>
     </section>
 
-    <div class="kind-filter" id="kindFilter" role="group" aria-label="تصفية حسب نوع المحتوى" hidden></div>
+    <div class="dash-tools">
+      <input type="search" id="dashSearch" class="dash-search" placeholder="ابحث في العناوين…" aria-label="ابحث في عناوين المنشورات">
+      <div class="kind-filter" id="kindFilter" role="group" aria-label="تصفية حسب نوع المحتوى" hidden></div>
+    </div>
 
     <nav class="dash-nav" aria-label="أقسام اللوحة">
       <a href="#sec-best">أفضل المحتوى</a><a href="#sec-pub">منشور</a><a href="#sec-sch">مجدول</a><a href="#sec-queue">في الانتظار</a><a href="#sec-fail">فاشل</a><a href="#sec-err">الأخطاء</a>
