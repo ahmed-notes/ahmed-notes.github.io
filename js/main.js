@@ -228,6 +228,11 @@
     else copy();
   });
   $$("[data-toast]").forEach(function (a) { a.addEventListener("click", function () { toast(a.dataset.toast); }); });
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || "")) return;
+    if (e.key === "t" || e.key === "T" || e.key === "ف") $("#themeBtn").click();
+  });
   /* show/hide password toggles (vault) */
   $$("input[type=password]").forEach(function (inp) {
     var b = h("button", { type: "button", class: "pw-toggle", text: "إظهار", "aria-label": "إظهار كلمة السر" });
@@ -302,8 +307,19 @@
       a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
     }
-    var encInput = $("#encFile");
+    function fileName(inp) {
+      inp.addEventListener("change", function () {
+        var old = inp.parentElement.querySelector(".fname");
+        if (old) old.remove();
+        if (inp.files && inp.files.length) {
+          inp.parentElement.appendChild(h("small", { class: "fname muted", text: "الملف: " + inp.files[0].name }));
+        }
+      });
+    }
+    var encInput = $("#encFile"), decInput = $("#decFile");
+    if (decInput) fileName(decInput);
     if (encInput) {
+      fileName(encInput);
       var zone = encInput.closest(".fld");
       ["dragenter", "dragover"].forEach(function (ev) {
         zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.add("dragover"); });
