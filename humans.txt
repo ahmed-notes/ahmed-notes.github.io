@@ -1,0 +1,9 @@
+/* TEAM */
+صاحب الموقع: أحمد نوتس
+الموقع: https://ahmed-notes.github.io/
+
+/* SITE */
+اللغة: العربية
+التقنيات: HTML وCSS وJavaScript خالص، بدون أي إطار عمل
+الاستضافة: GitHub Pages
+آخر تحديث: 2026-12-03
