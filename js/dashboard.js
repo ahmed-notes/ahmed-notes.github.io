@@ -145,7 +145,32 @@
     items.forEach(function (p) { box.appendChild(render(p)); });
   }
 
-  var lastData = null, activeKind = "", activePlat = "", searchTerm = "";
+  var lastData = null, activeKind = "", activePlat = "", searchTerm = "", sortNewest = true, todayOnly = false;
+  function todayMatch(p) { return !todayOnly || isToday(p.date); }
+  function anyFilter() { return !!(activeKind || activePlat || searchTerm || todayOnly || !sortNewest); }
+  function syncHash() {
+    var parts = [];
+    if (activeKind) parts.push("kind=" + encodeURIComponent(activeKind));
+    if (activePlat) parts.push("plat=" + encodeURIComponent(activePlat));
+    if (searchTerm) parts.push("q=" + encodeURIComponent(searchTerm));
+    if (todayOnly) parts.push("today=1");
+    if (!sortNewest) parts.push("sort=old");
+    var hsh = parts.length ? "#" + parts.join("&") : location.pathname + location.search;
+    try { history.replaceState(null, "", hsh); } catch (e) {}
+    var rb = $("#resetFilters"); if (rb) rb.hidden = !anyFilter();
+  }
+  function readHash() {
+    var h = location.hash.replace(/^#/, "");
+    if (!h || h.indexOf("=") < 0) return;
+    h.split("&").forEach(function (kv) {
+      var p2 = kv.split("="), k = p2[0], v = decodeURIComponent(p2[1] || "");
+      if (k === "kind") activeKind = v;
+      else if (k === "plat") activePlat = v;
+      else if (k === "q") { searchTerm = v.toLowerCase(); var sb = $("#dashSearch"); if (sb) sb.value = v; }
+      else if (k === "today") todayOnly = v === "1";
+      else if (k === "sort") sortNewest = v !== "old";
+    });
+  }
   function titleMatch(p) {
     if (!searchTerm) return true;
     return (p.title || "").toLowerCase().indexOf(searchTerm) >= 0;
@@ -186,24 +211,25 @@
     plats.textContent = "";
     ORDER.forEach(function (k) { plats.appendChild(platCard(k, (d.platforms || {})[k])); });
 
-    var pub = (d.published || []).slice().reverse(), sch = d.scheduled || [], q = d.queue || [], fail = d.failed || [];
+    var pubArr = (d.published || []).slice();
+    var pub = sortNewest ? pubArr.reverse() : pubArr, sch = d.scheduled || [], q = d.queue || [], fail = d.failed || [];
     var kpis = $("#kpis");
     kpis.textContent = "";
     [kpi(pub.length, "منشور"), kpi(sch.length, "مجدول"), kpi(q.length, "في الانتظار"), kpi(fail.length, "فاشل")]
       .forEach(function (li) { kpis.appendChild(li); });
 
-    fill("#best", pub.filter(function (p) { return p.best; }).filter(kindMatch).filter(platMatch).filter(titleMatch),
+    fill("#best", pub.filter(function (p) { return p.best; }).filter(kindMatch).filter(platMatch).filter(titleMatch).filter(todayMatch),
       function (p) { return postCard(p, { best: true }); },
       "لم يُحدَّد أفضل محتوى بعد", "سيظهر هنا المحتوى الأعلى أداءً عند تحديده.");
-    fill("#published", pub.filter(kindMatch).filter(platMatch).filter(titleMatch), function (p) { return postCard(p); },
+    fill("#published", pub.filter(kindMatch).filter(platMatch).filter(titleMatch).filter(todayMatch), function (p) { return postCard(p); },
       "لا منشورات بعد", "ستظهر هنا المنشورات مع روابطها وتواريخها.");
-    fill("#scheduled", sch.filter(kindMatch).filter(platMatch).filter(titleMatch), function (p) { return postCard(p); },
+    fill("#scheduled", sch.filter(kindMatch).filter(platMatch).filter(titleMatch).filter(todayMatch), function (p) { return postCard(p); },
       "لا شيء مجدولًا", "ستظهر هنا المنشورات المجدولة القادمة.");
-    fill("#queue", q.filter(kindMatch).filter(platMatch).filter(titleMatch), function (p) { return postCard(p); },
+    fill("#queue", q.filter(kindMatch).filter(platMatch).filter(titleMatch).filter(todayMatch), function (p) { return postCard(p); },
       "القائمة فارغة", "ستظهر هنا العناصر بانتظار الجدولة أو النشر.");
-    fill("#failed", fail.filter(kindMatch).filter(platMatch).filter(titleMatch), function (p) { return postCard(p); },
+    fill("#failed", fail.filter(kindMatch).filter(platMatch).filter(titleMatch).filter(todayMatch), function (p) { return postCard(p); },
       "لا فشل", "أي نشر فاشل سيظهر هنا مع السبب.");
-    fill("#errors", (d.errors || []).filter(kindMatch).filter(platMatch).filter(titleMatch), function (p) { return postCard(p); },
+    fill("#errors", (d.errors || []).filter(kindMatch).filter(platMatch).filter(titleMatch).filter(todayMatch), function (p) { return postCard(p); },
       "لا أخطاء", "سجل الأخطاء فارغ حاليًا.");
 
     var navCounts = { "sec-best": pub.filter(function (p) { return p.best; }).length, "sec-pub": pub.length, "sec-sch": sch.length, "sec-queue": q.length, "sec-fail": fail.length, "sec-err": (d.errors || []).length };
@@ -230,6 +256,7 @@
       up.textContent = "آخر تحديث للبيانات: " + label + (relTxt ? " (" + relTxt + ")" : "") + (stale ? " — قد تكون غير محدّثة" : "");
       up.classList.toggle("stale", stale);
     } else up.textContent = "";
+    syncHash();
   }
 
   var topBtn = $("#topBtn");
@@ -313,6 +340,56 @@
     if (/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || "")) return;
     render(lastData);
   }, 60000);
+
+  var resetBtn = $("#resetFilters");
+  if (resetBtn) {
+    resetBtn.addEventListener("click", function () {
+      activeKind = ""; activePlat = ""; searchTerm = ""; todayOnly = false; sortNewest = true;
+      var sb = $("#dashSearch"); if (sb) sb.value = "";
+      var st = $("#sortToggle"); if (st) st.textContent = "الترتيب: الأحدث";
+      var td = $("#todayToggle"); if (td) td.setAttribute("aria-pressed", "false");
+      if (lastData) render(lastData);
+    });
+  }
+  var sortBtn = $("#sortToggle");
+  if (sortBtn) {
+    sortBtn.addEventListener("click", function () {
+      sortNewest = !sortNewest;
+      sortBtn.textContent = sortNewest ? "الترتيب: الأحدث" : "الترتيب: الأقدم";
+      sortBtn.setAttribute("aria-pressed", sortNewest ? "false" : "true");
+      if (lastData) render(lastData);
+    });
+  }
+  var todayBtn = $("#todayToggle");
+  if (todayBtn) {
+    todayBtn.addEventListener("click", function () {
+      todayOnly = !todayOnly;
+      todayBtn.setAttribute("aria-pressed", todayOnly ? "true" : "false");
+      if (lastData) render(lastData);
+    });
+  }
+  readHash();
+
+  /* تنشيط رابط القسم الحالي في شريط التنقل */
+  (function () {
+    var links = $$(".dash-nav a");
+    if (!links.length) return;
+    var ticking = false;
+    function spy() {
+      ticking = false;
+      var cur = null;
+      links.forEach(function (a) {
+        var sec = document.getElementById((a.getAttribute("href") || "").slice(1));
+        if (sec && sec.getBoundingClientRect().top < 120) cur = a;
+        a.removeAttribute("aria-current");
+      });
+      if (cur) cur.setAttribute("aria-current", "true");
+    }
+    window.addEventListener("scroll", function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(spy); }
+    }, { passive: true });
+    spy();
+  })();
   function loadTick() { load(); tick(); }
   loadTick();
   setInterval(loadTick, 300000);
