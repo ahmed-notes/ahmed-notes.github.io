@@ -70,3 +70,9 @@ a.pchip:hover{transform:translateY(-2px);border-color:var(--pc)}
 
 /* Round 8: render big sections lazily */
 section.dash-sec{content-visibility:auto;contain-intrinsic-size:auto 420px}
+
+/* Round 9: active section in nav + tool buttons */
+.dash-nav a[aria-current]{outline:2px solid currentColor;outline-offset:2px;border-radius:8px}
+.tool-btn{font-size:.85rem;padding:8px 14px}
+.tool-btn[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:2px}
+@media print{.dash-tools,.tool-btn{display:none!important}}
