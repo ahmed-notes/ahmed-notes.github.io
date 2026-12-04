@@ -76,3 +76,9 @@ section.dash-sec{content-visibility:auto;contain-intrinsic-size:auto 420px}
 .tool-btn{font-size:.85rem;padding:8px 14px}
 .tool-btn[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:2px}
 @media print{.dash-tools,.tool-btn{display:none!important}}
+
+/* Round 10: sticky tools row + clickable KPIs */
+.dash-tools{position:sticky;top:142px;z-index:24;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--card-b);backdrop-filter:blur(14px)}
+.kpis li{cursor:pointer;transition:transform .15s ease}
+.kpis li:hover{transform:translateY(-2px)}
+.kpis li:focus-visible{outline:2px solid currentColor;outline-offset:2px}
