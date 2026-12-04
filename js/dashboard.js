@@ -64,7 +64,7 @@
       if (a && ok(a.url)) kids.push(h("a", { class: "plat-link", href: a.url, target: "_blank", rel: "noopener noreferrer", text: (a.name || "صفحة") + " ↗" }));
     });
     if (info.note) kids.push(h("p", { class: "muted plat-note", text: info.note }));
-    var card = h("div", { class: "plat reveal in", role: "button", tabindex: "0", "aria-pressed": activePlat === k ? "true" : "false", style: { "--pc": p.color } }, kids);
+    var card = h("div", { class: "plat reveal in", role: "button", tabindex: "0", "aria-pressed": activePlat === k ? "true" : "false", "aria-label": "فلترة حسب " + p.name + " — اضغط للتبديل", style: { "--pc": p.color } }, kids);
     if (activePlat === k) card.classList.add("on");
     function togglePlat() {
       activePlat = activePlat === k ? "" : k;
@@ -133,14 +133,27 @@
     return h("article", { class: "post reveal in", role: "listitem" }, kids);
   }
 
-  function kpi(n, label) {
-    return h("li", null, [h("b", { text: String(n) }), h("span", { text: label })]);
+  function kpi(n, label, target) {
+    var li = h("li", { role: "button", tabindex: "0", "aria-label": label + " " + n + " — اذهب إلى القسم" }, [h("b", { text: String(n) }), h("span", { text: label })]);
+    function go() {
+      var sec = document.getElementById(target);
+      if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    li.addEventListener("click", go);
+    li.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); }
+    });
+    return li;
   }
 
   function fill(id, items, render, emptyTitle, emptyDesc) {
     var box = $(id);
     box.setAttribute("role", "list");
     box.textContent = "";
+    if (searchTerm && (!items || !items.length)) {
+      emptyTitle = "لا نتائج مطابقة للبحث";
+      emptyDesc = "جرّب كلمات أخرى، أو امسح الفلاتر من الأعلى.";
+    }
     if (!items || !items.length) { box.appendChild(empty(emptyTitle, emptyDesc)); return; }
     items.forEach(function (p) { box.appendChild(render(p)); });
   }
@@ -215,7 +228,7 @@
     var pub = sortNewest ? pubArr.reverse() : pubArr, sch = d.scheduled || [], q = d.queue || [], fail = d.failed || [];
     var kpis = $("#kpis");
     kpis.textContent = "";
-    [kpi(pub.length, "منشور"), kpi(sch.length, "مجدول"), kpi(q.length, "في الانتظار"), kpi(fail.length, "فاشل")]
+    [kpi(pub.length, "منشور", "sec-pub"), kpi(sch.length, "مجدول", "sec-sch"), kpi(q.length, "في الانتظار", "sec-queue"), kpi(fail.length, "فاشل", "sec-fail")]
       .forEach(function (li) { kpis.appendChild(li); });
 
     fill("#best", pub.filter(function (p) { return p.best; }).filter(kindMatch).filter(platMatch).filter(titleMatch).filter(todayMatch),
@@ -319,6 +332,15 @@
     searchBox.addEventListener("input", function () {
       searchTerm = searchBox.value.trim().toLowerCase();
       if (lastData) render(lastData);
+    });
+  }
+
+  var copyView = $("#copyView");
+  if (copyView) {
+    copyView.addEventListener("click", function () {
+      function done(t) { copyView.textContent = t; setTimeout(function () { copyView.textContent = "نسخ رابط العرض"; }, 1600); }
+      if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(function () { done("نُسخ ✓"); }, function () { done("تعذّر النسخ"); });
+      else done("تعذّر النسخ");
     });
   }
 
