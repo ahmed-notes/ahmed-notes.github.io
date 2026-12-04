@@ -335,12 +335,25 @@
       });
     }
 
-    var pw = $("#encPw"), bar = $("#strBar");
+    var pw = $("#encPw"), pw2 = $("#encPw2"), bar = $("#strBar");
+    var strLabel = h("small", { class: "fname muted", text: "" });
+    bar.parentElement.appendChild(strLabel);
     pw.addEventListener("input", function () {
       var v = pw.value, sc = 0;
       if (v.length >= 10) sc++; if (v.length >= 14) sc++; if (/[a-z]/.test(v) && /[A-Z]/.test(v)) sc++; if (/\d/.test(v)) sc++; if (/[^A-Za-z0-9]/.test(v)) sc++;
       bar.style.width = sc * 20 + "%"; bar.style.background = sc < 3 ? "#f87171" : sc < 5 ? "#fbbf24" : "#34d399";
+      strLabel.textContent = !v.length ? "" : sc < 3 ? "القوة: ضعيفة" : sc < 5 ? "القوة: متوسطة" : "القوة: قوية";
     });
+    var matchEl = h("small", { class: "fname", text: "" });
+    pw2.parentElement.appendChild(matchEl);
+    function pwMatch() {
+      if (!pw2.value) { matchEl.textContent = ""; return; }
+      var ok = pw.value === pw2.value;
+      matchEl.textContent = ok ? "✓ كلمتا السر متطابقتان" : "✗ كلمتا السر غير متطابقتين";
+      matchEl.style.color = ok ? "#34d399" : "#f87171";
+    }
+    pw.addEventListener("input", pwMatch);
+    pw2.addEventListener("input", pwMatch);
     $("#encForm").addEventListener("submit", function (e) {
       e.preventDefault();
       var st = $("#encStat"), f = $("#encFile").files[0], p1 = pw.value, p2 = $("#encPw2").value;
