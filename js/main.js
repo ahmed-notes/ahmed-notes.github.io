@@ -248,6 +248,19 @@
     wrap.appendChild(b);
   });
   document.documentElement.classList.add("ready");
+  /* شريط تقدم القراءة */
+  var prog = $("#scrollProgress");
+  if (prog) {
+    var pt = false;
+    window.addEventListener("scroll", function () {
+      if (pt) return; pt = true;
+      requestAnimationFrame(function () {
+        pt = false;
+        var max = document.documentElement.scrollHeight - innerHeight;
+        prog.style.transform = "scaleX(" + (max > 0 ? Math.min(1, window.scrollY / max) : 0) + ")";
+      });
+    }, { passive: true });
+  }
   $("#year").textContent = new Date().getFullYear();
 
   /* command palette */
@@ -312,7 +325,9 @@
         var old = inp.parentElement.querySelector(".fname");
         if (old) old.remove();
         if (inp.files && inp.files.length) {
-          inp.parentElement.appendChild(h("small", { class: "fname muted", text: "الملف: " + inp.files[0].name }));
+          var sz = inp.files[0].size;
+          var szTxt = sz > 1048576 ? (sz / 1048576).toFixed(1) + " ميجا" : sz > 1024 ? Math.round(sz / 1024) + " كيلو" : sz + " بايت";
+          inp.parentElement.appendChild(h("small", { class: "fname muted", text: "الملف: " + inp.files[0].name + " (" + szTxt + ")" }));
         }
       });
     }
@@ -370,7 +385,7 @@
         return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv, additionalData: new Uint8Array(MAGIC) }, r[1], plain);
       }).then(function (ct) {
         save(new Blob([new Uint8Array(MAGIC), salt, iv, ct], { type: "application/octet-stream" }), f.name + ".enc");
-        stat(st, "تم. حمّل الملف المشفّر واحفظه عندك. احفظ كلمة السر أيضًا.", "ok");
+        stat(st, "تم. حمّل الملف " + f.name + ".enc واحفظه عندك. احفظ كلمة السر أيضًا.", "ok");
         toast("تم تشفير الملف");
         $("#encForm").reset(); bar.style.width = "0";
       }, function () { stat(st, "تعذّر التشفير.", "err"); });
