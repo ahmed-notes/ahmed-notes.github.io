@@ -64,6 +64,15 @@
       if (a && ok(a.url)) kids.push(h("a", { class: "plat-link", href: a.url, target: "_blank", rel: "noopener noreferrer", text: (a.name || "صفحة") + " ↗" }));
     });
     if (info.note) kids.push(h("p", { class: "muted plat-note", text: info.note }));
+    if (lastData) {
+      var cnt = 0;
+      ["published", "scheduled", "queue"].forEach(function (lst) {
+        ((lastData || {})[lst] || []).forEach(function (p2) {
+          if ((p2.links && p2.links[k]) || (p2.platforms || []).indexOf(k) >= 0 || (p2.notes && p2.notes[k])) cnt++;
+        });
+      });
+      if (cnt) kids.push(h("p", { class: "muted plat-count", text: cnt + (cnt === 1 ? " منشور" : cnt === 2 ? " منشوران" : cnt <= 10 ? " منشورات" : " منشورًا") }));
+    }
     var card = h("div", { class: "plat reveal in", role: "button", tabindex: "0", "aria-pressed": activePlat === k ? "true" : "false", "aria-label": "فلترة حسب " + p.name + " — اضغط للتبديل", style: { "--pc": p.color } }, kids);
     if (activePlat === k) card.classList.add("on");
     function togglePlat() {
@@ -139,7 +148,9 @@
       var relTs = relOf(p.ts);
       kids.push(h("p", { class: "err-when", text: p.ts + (relTs ? " (" + relTs + ")" : "") }));
     }
-    return h("article", { class: "post reveal in", role: "listitem" }, kids);
+    var art = h("article", { class: "post reveal in", role: "listitem" }, kids);
+    if (p.id) art.id = "post-" + p.id;
+    return art;
   }
 
   function kpi(n, label, target) {
@@ -252,7 +263,9 @@
     var pub = sortNewest ? pubArr.reverse() : pubArr, sch = d.scheduled || [], q = d.queue || [], fail = d.failed || [];
     var kpis = $("#kpis");
     kpis.textContent = "";
-    [kpi(pub.length, "منشور", "sec-pub"), kpi(sch.length, "مجدول", "sec-sch"), kpi(q.length, "في الانتظار", "sec-queue"), kpi(fail.length, "فاشل", "sec-fail")]
+    var week = 0, nowT = Date.now();
+    pub.forEach(function (p) { try { var dt = new Date(p.date); if (!isNaN(dt) && nowT - dt.getTime() < 7 * 86400000) week++; } catch (e) {} });
+    [kpi(pub.length, "منشور", "sec-pub"), kpi(sch.length, "مجدول", "sec-sch"), kpi(q.length, "في الانتظار", "sec-queue"), kpi(fail.length, "فاشل", "sec-fail"), kpi(week, "هذا الأسبوع", "sec-pub")]
       .forEach(function (li) { kpis.appendChild(li); });
 
     fill("#best", pub.filter(function (p) { return p.best; }).filter(kindMatch).filter(platMatch).filter(titleMatch).filter(todayMatch),
@@ -308,6 +321,14 @@
       up.classList.toggle("stale", stale);
     } else up.textContent = "";
     syncHash();
+    if (location.hash.indexOf("#post-") === 0) {
+      var target = document.getElementById(location.hash.slice(1));
+      if (target) {
+        target.classList.add("spotlight");
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(function () { target.classList.remove("spotlight"); }, 2600);
+      }
+    }
   }
 
   var topBtn = $("#topBtn");
@@ -327,7 +348,13 @@
       render(JSON.parse(raw));
     }).catch(function () {
       if (lastRaw) return;
-      $("#updated").textContent = "تعذّر تحميل بيانات اللوحة (data.json).";
+      var up2 = $("#updated");
+      up2.textContent = "تعذّر تحميل بيانات اللوحة (data.json). ";
+      if (!$("#retryLoad")) {
+        var rb2 = h("button", { type: "button", class: "btn ghost tool-btn", id: "retryLoad", text: "أعد المحاولة" });
+        rb2.addEventListener("click", function () { rb2.remove(); up2.textContent = "جارٍ تحميل البيانات…"; load(); });
+        up2.appendChild(rb2);
+      }
       ["#best", "#published", "#scheduled", "#queue", "#failed", "#errors"].forEach(function (id) {
         var box = $(id);
         if (box && !box.children.length) box.appendChild(empty("البيانات غير متاحة", "تعذّر قراءة data.json حاليًا."));
