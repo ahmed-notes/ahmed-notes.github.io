@@ -33,6 +33,7 @@
   $("#themeBtn").addEventListener("click", function () {
     var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
     root.setAttribute("data-theme", next);
+    $$("meta[name=theme-color]").forEach(function (m) { m.setAttribute("content", next === "light" ? "#f5f7ff" : "#0b1020"); });
     try { localStorage.setItem("theme", next); } catch (e) {}
     toast(next === "light" ? "الوضع النهاري" : "الوضع الليلي");
   });
@@ -247,6 +248,16 @@
     wrap.classList.add("has-pw-toggle");
     wrap.appendChild(b);
   });
+  window.addEventListener("offline", function () { toast("انقطع الاتصال بالإنترنت"); });
+  window.addEventListener("online", function () { toast("عاد الاتصال بالإنترنت"); });
+
+  /* تنبيه Caps Lock في حقول كلمات السر */
+  $$("input[type=password]").forEach(function (inp) {
+    inp.addEventListener("keydown", function (e) {
+      if (e.getModifierState && e.getModifierState("CapsLock")) toast("تنبيه: Caps Lock مفعّل");
+    });
+  });
+
   document.documentElement.classList.add("ready");
   /* شريط تقدم القراءة */
   var prog = $("#scrollProgress");
@@ -265,6 +276,10 @@
 
   /* command palette */
   var cmd = $("#cmd"), cin = $("#cmdInput"), clist = $("#cmdList"), items = [], sel = 0;
+  cin.setAttribute("role", "combobox");
+  cin.setAttribute("aria-expanded", "true");
+  cin.setAttribute("aria-controls", "cmdList");
+  clist.setAttribute("role", "listbox");
   function buildItems() {
     items = [
       { t: "الدراسة", k: "قسم", go: "#study" }, { t: "العمل الحر", k: "قسم", go: "#work" },
