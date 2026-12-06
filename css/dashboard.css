@@ -82,3 +82,7 @@ section.dash-sec{content-visibility:auto;contain-intrinsic-size:auto 420px}
 .kpis li{cursor:pointer;transition:transform .15s ease}
 .kpis li:hover{transform:translateY(-2px)}
 .kpis li:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+/* Round 12: deep-linked post highlight */
+.post.spotlight{outline:2px solid currentColor;outline-offset:3px;border-radius:14px;transition:outline-color .4s}
+.plat-count{margin-top:6px}
