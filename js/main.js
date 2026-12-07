@@ -258,6 +258,18 @@
     });
   });
 
+  /* روابط نسخ لأقسام الصفحة */
+  $$("main section[id] .head h2, #vault h2").forEach(function (hd) {
+    var sec = hd.closest("section");
+    if (!sec || !sec.id) return;
+    var b = h("button", { type: "button", class: "anchor-btn", text: "#", "aria-label": "انسخ رابط قسم " + hd.textContent, title: "نسخ رابط القسم" });
+    b.addEventListener("click", function () {
+      var url = location.origin + location.pathname + "#" + sec.id;
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast("نُسخ رابط القسم"); });
+    });
+    hd.appendChild(b);
+  });
+
   document.documentElement.classList.add("ready");
   /* شريط تقدم القراءة */
   var prog = $("#scrollProgress");
@@ -346,11 +358,8 @@
         }
       });
     }
-    var encInput = $("#encFile"), decInput = $("#decFile");
-    if (decInput) fileName(decInput);
-    if (encInput) {
-      fileName(encInput);
-      var zone = encInput.closest(".fld");
+    function dropZone(inp) {
+      var zone = inp.closest(".fld");
       ["dragenter", "dragover"].forEach(function (ev) {
         zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.add("dragover"); });
       });
@@ -359,10 +368,17 @@
       });
       zone.addEventListener("drop", function (e) {
         if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
-          encInput.files = e.dataTransfer.files;
+          inp.files = e.dataTransfer.files;
+          inp.dispatchEvent(new Event("change", { bubbles: true }));
           toast("تم اختيار الملف: " + e.dataTransfer.files[0].name);
         }
       });
+    }
+    var encInput = $("#encFile"), decInput = $("#decFile");
+    if (decInput) { fileName(decInput); dropZone(decInput); }
+    if (encInput) {
+      fileName(encInput);
+      dropZone(encInput);
     }
 
     var pw = $("#encPw"), pw2 = $("#encPw2"), bar = $("#strBar");
@@ -384,6 +400,18 @@
     }
     pw.addEventListener("input", pwMatch);
     pw2.addEventListener("input", pwMatch);
+    var vclear = $("#vaultClear");
+    if (vclear) {
+      vclear.addEventListener("click", function () {
+        ["#encForm", "#decForm"].forEach(function (f) { var el = $(f); if (el) el.reset(); });
+        $$("#vault .fname").forEach(function (el) { el.remove(); });
+        $$("#vault .vstat").forEach(function (el) { el.textContent = ""; el.className = "vstat"; });
+        var b2 = $("#strBar"); if (b2) b2.style.width = "0";
+        var out2 = $("#vout"); if (out2) out2.textContent = "";
+        toast("تم مسح حقول الخزنة");
+      });
+    }
+
     $("#encForm").addEventListener("submit", function (e) {
       e.preventDefault();
       var st = $("#encStat"), f = $("#encFile").files[0], p1 = pw.value, p2 = $("#encPw2").value;
