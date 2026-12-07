@@ -86,3 +86,14 @@ section.dash-sec{content-visibility:auto;contain-intrinsic-size:auto 420px}
 /* Round 12: deep-linked post highlight */
 .post.spotlight{outline:2px solid currentColor;outline-offset:3px;border-radius:14px;transition:outline-color .4s}
 .plat-count{margin-top:6px}
+
+/* Round 13: kind chart + post link button */
+.kind-chart{display:flex;flex-direction:column;gap:8px;margin:6px 0 18px}
+.kc-row{display:flex;align-items:center;gap:10px}
+.kc-label{min-width:70px;font-size:.85rem}
+.kc-bar{height:10px;border-radius:6px;background:linear-gradient(90deg,#7c3aed,#06b6d4);min-width:4px}
+.kc-num{font-size:.8rem;opacity:.7}
+.post{position:relative}
+.post-link{position:absolute;top:10px;inset-inline-end:10px;background:none;border:1px solid var(--card-b,#333);border-radius:8px;color:inherit;cursor:pointer;opacity:.5;padding:2px 8px;font:inherit}
+.post-link:hover,.post-link:focus-visible{opacity:1}
+@media print{.post-link,.kind-chart{display:none!important}}
