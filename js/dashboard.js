@@ -148,6 +148,14 @@
       var relTs = relOf(p.ts);
       kids.push(h("p", { class: "err-when", text: p.ts + (relTs ? " (" + relTs + ")" : "") }));
     }
+    if (p.id) {
+      var linkBtn = h("button", { type: "button", class: "post-link", title: "نسخ رابط المنشور", "aria-label": "نسخ رابط المنشور " + p.id, text: "#" });
+      linkBtn.addEventListener("click", function () {
+        var url = location.origin + location.pathname + "#post-" + p.id;
+        if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { linkBtn.textContent = "✓"; setTimeout(function () { linkBtn.textContent = "#"; }, 1200); });
+      });
+      kids.push(linkBtn);
+    }
     var art = h("article", { class: "post reveal in", role: "listitem" }, kids);
     if (p.id) art.id = "post-" + p.id;
     return art;
@@ -267,6 +275,22 @@
     pub.forEach(function (p) { try { var dt = new Date(p.date); if (!isNaN(dt) && nowT - dt.getTime() < 7 * 86400000) week++; } catch (e) {} });
     [kpi(pub.length, "منشور", "sec-pub"), kpi(sch.length, "مجدول", "sec-sch"), kpi(q.length, "في الانتظار", "sec-queue"), kpi(fail.length, "فاشل", "sec-fail"), kpi(week, "هذا الأسبوع", "sec-pub")]
       .forEach(function (li) { kpis.appendChild(li); });
+
+    var chart = $("#kindChart");
+    if (chart) {
+      chart.textContent = "";
+      var kc2 = {};
+      pub.concat(sch, q).forEach(function (p) { if (p.kind) kc2[p.kind] = (kc2[p.kind] || 0) + 1; });
+      var maxK = Math.max.apply(null, [1].concat(Object.keys(kc2).map(function (k) { return kc2[k]; })));
+      Object.keys(kc2).forEach(function (k) {
+        chart.appendChild(h("div", { class: "kc-row" }, [
+          h("span", { class: "kc-label", text: k }),
+          h("span", { class: "kc-bar", style: { width: Math.round((kc2[k] / maxK) * 100) + "%" } }),
+          h("span", { class: "kc-num", text: String(kc2[k]) })
+        ]));
+      });
+      chart.hidden = !Object.keys(kc2).length;
+    }
 
     fill("#best", pub.filter(function (p) { return p.best; }).filter(kindMatch).filter(platMatch).filter(titleMatch).filter(todayMatch),
       function (p) { return postCard(p, { best: true }); },
@@ -403,6 +427,32 @@
       if (lastData) render(lastData);
     });
   }
+
+  var csvBtn = $("#exportCsv");
+  if (csvBtn) {
+    csvBtn.addEventListener("click", function () {
+      if (!lastData) return;
+      var rows = [["id", "title", "date", "kind", "youtube", "instagram", "tiktok", "facebook", "x"]];
+      ["published", "scheduled", "queue", "failed"].forEach(function (lst) {
+        (lastData[lst] || []).forEach(function (p) {
+          rows.push([p.id || "", p.title || "", p.date || "", p.kind || ""].concat(ORDER.map(function (k) { return (p.links && p.links[k]) || ""; })));
+        });
+      });
+      var csv = "\uFEFF" + rows.map(function (r) {
+        return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(",");
+      }).join("\n");
+      var blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      var u = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = u; a.download = "posts-" + new Date().toISOString().slice(0, 10) + ".csv";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+    });
+  }
+  var printBtn = $("#printBtn");
+  if (printBtn) printBtn.addEventListener("click", function () { window.print(); });
+  [["#copyBtn", "نسخ ملخص نصي لحالة النشر"], ["#exportJson", "تنزيل بيانات اللوحة JSON"], ["#exportCsv", "تنزيل جدول المنشورات CSV"], ["#copyView", "نسخ رابط العرض الحالي مع الفلاتر"], ["#printBtn", "طباعة اللوحة"]].forEach(function (pr) {
+    var b = $(pr[0]); if (b) b.setAttribute("title", pr[1]);
+  });
 
   var copyView = $("#copyView");
   if (copyView) {
