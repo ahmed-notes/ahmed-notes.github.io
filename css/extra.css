@@ -85,3 +85,11 @@ html.ready body{transition:background-color .35s ease,color .35s ease}
 .grad{background-size:200% auto;animation:gradShift 7s linear infinite}
 @keyframes gradShift{to{background-position:200% center}}
 @media (prefers-reduced-motion:reduce){.grad{animation:none}}
+
+/* Round 13 */
+.anchor-btn{background:none;border:none;color:inherit;opacity:0;font:inherit;font-size:.7em;cursor:pointer;margin-inline-start:8px;vertical-align:middle;transition:opacity .15s}
+h2:hover .anchor-btn,.anchor-btn:focus-visible{opacity:.7}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--card-b,#2a3350);border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+html{scrollbar-width:thin;scrollbar-color:var(--card-b,#2a3350) transparent}
