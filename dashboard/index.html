@@ -41,6 +41,8 @@
         <p class="muted tick" id="lastCheck"></p>
         <button class="btn ghost copy-btn" id="copyBtn" type="button">نسخ ملخص</button>
         <button class="btn ghost copy-btn" id="exportJson" type="button">تصدير JSON</button>
+        <button class="btn ghost copy-btn" id="exportCsv" type="button">تصدير CSV</button>
+        <button class="btn ghost copy-btn" id="printBtn" type="button">طباعة</button>
         <button class="btn ghost copy-btn" id="copyView" type="button">نسخ رابط العرض</button>
     </div>
 
@@ -50,6 +52,10 @@
 
     <section aria-label="ملخص سريع">
       <ul class="kpis" id="kpis"></ul>
+    </section>
+
+    <section aria-label="توزيع أنواع المحتوى">
+      <div class="kind-chart" id="kindChart" hidden></div>
     </section>
 
     <div class="dash-tools">
