@@ -30,6 +30,8 @@
   /* theme */
   var root = document.documentElement;
   try { var saved = localStorage.getItem("theme"); if (saved) root.setAttribute("data-theme", saved); } catch (e) {}
+  $("#themeBtn").setAttribute("aria-keyshortcuts", "t");
+  var cmdBtnEl = $("#cmdBtn"); if (cmdBtnEl) cmdBtnEl.setAttribute("aria-keyshortcuts", "/");
   $("#themeBtn").addEventListener("click", function () {
     var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
     root.setAttribute("data-theme", next);
@@ -317,6 +319,14 @@
   $("#cmdBtn").addEventListener("click", openCmd);
   $("[data-close-cmd]").addEventListener("click", closeCmd);
   cin.addEventListener("input", renderCmd);
+  cmd.addEventListener("keydown", function (e) {
+    if (e.key !== "Tab") return;
+    var focusables = [cin].concat($$("#cmdList button"));
+    if (!focusables.length) return;
+    var first = focusables[0], last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
   cin.addEventListener("keydown", function (e) {
     var bs = $$("button", clist); if (!bs.length) return;
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -388,8 +398,24 @@
       var v = pw.value, sc = 0;
       if (v.length >= 10) sc++; if (v.length >= 14) sc++; if (/[a-z]/.test(v) && /[A-Z]/.test(v)) sc++; if (/\d/.test(v)) sc++; if (/[^A-Za-z0-9]/.test(v)) sc++;
       bar.style.width = sc * 20 + "%"; bar.style.background = sc < 3 ? "#f87171" : sc < 5 ? "#fbbf24" : "#34d399";
-      strLabel.textContent = !v.length ? "" : sc < 3 ? "القوة: ضعيفة" : sc < 5 ? "القوة: متوسطة" : "القوة: قوية";
+      strLabel.textContent = !v.length ? "" : (sc < 3 ? "القوة: ضعيفة" : sc < 5 ? "القوة: متوسطة" : "القوة: قوية") + " • " + v.length + " حرفًا";
     });
+    var sugBtn = $("#pwSuggest");
+    if (sugBtn) {
+      sugBtn.addEventListener("click", function () {
+        var sets = ["abcdefghjkmnpqrstuvwxyz", "ABCDEFGHJKMNPQRSTUVWXYZ", "23456789", "!@#$%^&*"];
+        var all = sets.join(""), out = [];
+        sets.forEach(function (set) { out.push(set[crypto.getRandomValues(new Uint8Array(1))[0] % set.length]); });
+        for (var i = 0; i < 12; i++) out.push(all[crypto.getRandomValues(new Uint8Array(1))[0] % all.length]);
+        var rnd = crypto.getRandomValues(new Uint8Array(out.length));
+        out = out.map(function (c, i2) { return [c, rnd[i2]]; }).sort(function (a, b) { return a[1] - b[1]; }).map(function (pr) { return pr[0]; });
+        pw.value = out.join(""); pw2.value = pw.value;
+        pw.dispatchEvent(new Event("input", { bubbles: true }));
+        pw2.dispatchEvent(new Event("input", { bubbles: true }));
+        toast("اقترحنا كلمة سر قوية في الحقلين - احفظها في مكان آمن");
+      });
+    }
+
     var matchEl = h("small", { class: "fname", text: "" });
     pw2.parentElement.appendChild(matchEl);
     function pwMatch() {
