@@ -290,6 +290,10 @@
         ]));
       });
       chart.hidden = !Object.keys(kc2).length;
+      if (!chart.hidden) {
+        chart.setAttribute("role", "img");
+        chart.setAttribute("aria-label", "توزيع أنواع المحتوى: " + Object.keys(kc2).map(function (k) { return k + " " + kc2[k]; }).join("، "));
+      }
     }
 
     fill("#best", pub.filter(function (p) { return p.best; }).filter(kindMatch).filter(platMatch).filter(titleMatch).filter(todayMatch),
@@ -389,7 +393,7 @@
   if (copyBtn) copyBtn.addEventListener("click", function () {
     if (!lastData) return;
     var d = lastData;
-    var lines = ["لوحة النشر — أحمد نوتس (" + (d.updated || "") + ")"];
+    var lines = ["ملخص لوحة النشر — " + new Date().toLocaleDateString("ar", { dateStyle: "full" }), "بيانات أحمد نوتس محدثة: " + (d.updated || "غير معروف")];
     ORDER.forEach(function (k) {
       var p = plat(k), info = (d.platforms || {})[k] || {}, sInfo = st(info.status);
       lines.push(p.name + ": " + sInfo.t);
@@ -509,6 +513,44 @@
       if (lastData) render(lastData);
     });
   }
+  /* طيّ الأقسام مع حفظ الحالة */
+  var collapsed = {};
+  try { collapsed = JSON.parse(localStorage.getItem("dashCollapsed") || "{}"); } catch (e) {}
+  $$(".dash-sec").forEach(function (sec) {
+    var hd = sec.querySelector("h2");
+    var body = sec.querySelector(".posts");
+    if (!hd || !body) return;
+    var btn = h("button", { type: "button", class: "collapse-btn", "aria-expanded": collapsed[sec.id] ? "false" : "true", text: collapsed[sec.id] ? "+" : "−", "aria-label": "طيّ أو فتح قسم " + hd.textContent });
+    btn.addEventListener("click", function () {
+      var nowCollapsed = !sec.classList.toggle("collapsed");
+      btn.textContent = nowCollapsed ? "−" : "+";
+      btn.setAttribute("aria-expanded", String(nowCollapsed));
+      collapsed[sec.id] = !nowCollapsed;
+      try { localStorage.setItem("dashCollapsed", JSON.stringify(collapsed)); } catch (e) {}
+    });
+    if (collapsed[sec.id]) sec.classList.add("collapsed");
+    hd.appendChild(btn);
+  });
+
+  /* كثافة العرض */
+  var densBtn = $("#densityToggle");
+  function applyDensity(compact) {
+    document.body.classList.toggle("compact", compact);
+    if (densBtn) { densBtn.textContent = compact ? "عرض مريح" : "عرض مضغوط"; densBtn.setAttribute("aria-pressed", compact ? "true" : "false"); }
+  }
+  if (densBtn) {
+    var savedDens = false;
+    try { savedDens = localStorage.getItem("dashDensity") === "compact"; } catch (e) {}
+    applyDensity(savedDens);
+    densBtn.addEventListener("click", function () {
+      var compact = !document.body.classList.contains("compact");
+      applyDensity(compact);
+      try { localStorage.setItem("dashDensity", compact ? "compact" : "roomy"); } catch (e) {}
+    });
+  }
+
+  var sb3 = $("#dashSearch"); if (sb3) sb3.setAttribute("aria-keyshortcuts", "/");
+
   readHash();
 
   /* تنشيط رابط القسم الحالي في شريط التنقل */
