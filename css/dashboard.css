@@ -97,3 +97,12 @@ section.dash-sec{content-visibility:auto;contain-intrinsic-size:auto 420px}
 .post-link{position:absolute;top:10px;inset-inline-end:10px;background:none;border:1px solid var(--card-b,#333);border-radius:8px;color:inherit;cursor:pointer;opacity:.5;padding:2px 8px;font:inherit}
 .post-link:hover,.post-link:focus-visible{opacity:1}
 @media print{.post-link,.kind-chart{display:none!important}}
+
+/* Round 14: collapse + density */
+.collapse-btn{margin-inline-start:8px;border:1px solid var(--card-b,#333);border-radius:8px;padding:0 10px;color:inherit;cursor:pointer;font:inherit;opacity:.6}
+.collapse-btn:hover,.collapse-btn:focus-visible{opacity:1}
+.dash-sec .posts{overflow:hidden}
+.dash-sec.collapsed .posts{display:none}
+body.compact .post{padding:10px 12px}
+body.compact .plat,body.compact .kpis li{padding:10px}
+body.compact .posts{gap:10px}
