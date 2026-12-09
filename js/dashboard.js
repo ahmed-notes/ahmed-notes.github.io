@@ -90,9 +90,13 @@
     try {
       var dt = new Date(ts);
       if (isNaN(dt)) return "";
-      var sec = Math.max(0, Math.round((Date.now() - dt.getTime()) / 1000));
+      var sec = Math.round((Date.now() - dt.getTime()) / 1000);
       var rtf = new Intl.RelativeTimeFormat("ar", { numeric: "auto" });
-      return sec < 60 ? "الآن" : sec < 3600 ? rtf.format(-Math.round(sec / 60), "minute") : sec < 86400 ? rtf.format(-Math.round(sec / 3600), "hour") : rtf.format(-Math.round(sec / 86400), "day");
+      var a = Math.abs(sec);
+      var unit = a < 3600 ? "minute" : a < 86400 ? "hour" : "day";
+      var val = unit === "minute" ? Math.round(a / 60) : unit === "hour" ? Math.round(a / 3600) : Math.round(a / 86400);
+      if (a < 60) return "الآن";
+      return rtf.format(sec > 0 ? -val : val, unit);
     } catch (e) { return ""; }
   }
 
@@ -136,7 +140,7 @@
     var head = h("div", { class: "p-top" }, [
       h("div", null, [
         h("h3", { text: p.title || p.id || "عنصر" }),
-        h("small", { class: "muted", text: [p.id, fmtDay(p.date), p.kind].filter(Boolean).join(" • ") })
+        h("small", { class: "muted", dir: "auto", text: [p.id, fmtDay(p.date), p.kind].filter(Boolean).join(" • ") })
       ]),
       opts.best ? h("span", { class: "best-badge", text: "★ الأفضل" }) : null,
       isToday(p.date) ? h("span", { class: "new-badge", text: "جديد" }) : null
@@ -310,6 +314,41 @@
     fill("#errors", (d.errors || []).filter(kindMatch).filter(platMatch).filter(titleMatch).filter(todayMatch), function (p) { return postCard(p); },
       "لا أخطاء", "سجل الأخطاء فارغ حاليًا.");
 
+    var spark = $("#sparkline");
+    if (spark) {
+      spark.textContent = "";
+      var days = [];
+      for (var di = 6; di >= 0; di--) {
+        var d0 = new Date(); d0.setDate(d0.getDate() - di);
+        var key = d0.toISOString().slice(0, 10);
+        var c = pub.filter(function (p) { try { return new Date(p.date).toISOString().slice(0, 10) === key; } catch (e) { return false; } }).length;
+        days.push(c);
+      }
+      var mx = Math.max.apply(null, [1].concat(days));
+      days.forEach(function (c2) {
+        spark.appendChild(h("span", { class: "sp-bar", style: { height: Math.max(8, Math.round((c2 / mx) * 28)) + "px" }, title: c2 + (c2 === 1 ? " منشور" : " منشورات") }));
+      });
+      spark.setAttribute("role", "img");
+      spark.setAttribute("aria-label", "منشورات آخر 7 أيام بالترتيب: " + days.join("، "));
+    }
+    var streak = $("#streak");
+    if (streak) {
+      var st2 = 0, probe = new Date();
+      if (!pub.some(function (p) { try { return new Date(p.date).toDateString() === probe.toDateString(); } catch (e) { return false; } })) probe.setDate(probe.getDate() - 1);
+      while (pub.some(function (p) { try { return new Date(p.date).toDateString() === probe.toDateString(); } catch (e) { return false; } })) { st2++; probe.setDate(probe.getDate() - 1); }
+      streak.textContent = st2 > 1 ? "سلسلة النشر: " + st2 + " أيام متتالية" : "";
+    }
+    var todaySch = $("#todaySch");
+    if (todaySch) {
+      var ts2 = sch.filter(function (p) { return isToday(p.date); }).length;
+      todaySch.textContent = ts2 ? "مجدول اليوم: " + ts2 + (ts2 === 1 ? " منشور" : " منشورات") : "";
+    }
+    var hid = $("#hiddenCount");
+    if (hid) {
+      var visP = pub.filter(kindMatch).filter(platMatch).filter(titleMatch).filter(todayMatch).length;
+      hid.textContent = anyFilter() && visP < pub.length ? "مخفي بالفلاتر: " + (pub.length - visP) : "";
+    }
+
     var lp = $("#lastPost");
     if (lp) {
       if (pub.length) {
@@ -366,6 +405,10 @@
   }
 
   var lastRaw = "";
+  try {
+    var cached = localStorage.getItem("dashCache");
+    if (cached) { lastRaw = cached; render(JSON.parse(cached)); }
+  } catch (e) {}
   function load() {
     fetch("/data.json", { cache: "no-store" }).then(function (r) {
       if (!r.ok) throw new Error("http " + r.status);
@@ -373,6 +416,7 @@
     }).then(function (raw) {
       if (raw === lastRaw) return;
       lastRaw = raw;
+      try { localStorage.setItem("dashCache", raw); } catch (e) {}
       render(JSON.parse(raw));
     }).catch(function () {
       if (lastRaw) return;
