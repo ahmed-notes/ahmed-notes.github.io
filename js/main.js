@@ -446,6 +446,9 @@
       if (p1.length < 10) return stat(st, "كلمة السر قصيرة.", "err");
       if (f.size > MAX) return stat(st, "الملف أكبر من 50 ميجا.", "err");
       stat(st, "جارٍ التشفير...");
+      var encBtn = $("#encForm button[type=submit], #encForm .btn");
+      if (encBtn) encBtn.disabled = true;
+      var unlock = function () { if (encBtn) encBtn.disabled = false; };
       var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
       Promise.all([readBuf(f), key(p1, salt, ["encrypt"])]).then(function (r) {
         var meta = te.encode(JSON.stringify({ n: f.name, t: f.type })), data = new Uint8Array(r[0]);
@@ -454,10 +457,11 @@
         return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv, additionalData: new Uint8Array(MAGIC) }, r[1], plain);
       }).then(function (ct) {
         save(new Blob([new Uint8Array(MAGIC), salt, iv, ct], { type: "application/octet-stream" }), f.name + ".enc");
+        unlock();
         stat(st, "تم. حمّل الملف " + f.name + ".enc واحفظه عندك. احفظ كلمة السر أيضًا.", "ok");
         toast("تم تشفير الملف");
         $("#encForm").reset(); bar.style.width = "0";
-      }, function () { stat(st, "تعذّر التشفير.", "err"); });
+      }, function () { unlock(); stat(st, "تعذّر التشفير.", "err"); });
     });
     function lock() {
       urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = [];
@@ -469,6 +473,9 @@
       if (!f) return; lock();
       if (f.size > MAX + 1024) return stat(st, "الملف كبير جدًا.", "err");
       stat(st, "جارٍ الفك...");
+      var decBtn = $("#decForm button[type=submit], #decForm .btn");
+      if (decBtn) decBtn.disabled = true;
+      var unlock2 = function () { if (decBtn) decBtn.disabled = false; };
       readBuf(f).then(function (buf) {
         var b = new Uint8Array(buf);
         if (b.length < 50 || MAGIC.some(function (m, i) { return b[i] !== m; })) throw new Error("fmt");
@@ -477,7 +484,7 @@
       }).then(function (pt) {
         var b = new Uint8Array(pt), ml = (b[0] << 8) | b[1], meta = JSON.parse(new TextDecoder().decode(b.slice(2, 2 + ml))), data = b.slice(2 + ml);
         var name = String(meta.n || "file").replace(/[\\\/:*?"<>|]/g, "_"), type = String(meta.t || "");
-        stat(st, "تم الفك: " + name, "ok");
+        unlock2(); stat(st, "تم الفك: " + name, "ok");
         if (/^image\/(png|jpeg|gif|webp)$/.test(type)) {
           var u = URL.createObjectURL(new Blob([data], { type: type })); urls.push(u);
           out.appendChild(h("img", { src: u, alt: name }));
@@ -489,7 +496,7 @@
         out.appendChild(dl);
         lockT = setTimeout(function () { lock(); stat(st, "أُغلقت الخزنة تلقائيًا بعد 5 دقائق.", ""); }, 300000);
         $("#decPw").value = "";
-      }).catch(function () { stat(st, "كلمة السر غير صحيحة أو الملف ليس مشفّرًا بهذه الخزنة.", "err"); });
+      }).catch(function () { unlock2(); stat(st, "كلمة السر غير صحيحة أو الملف ليس مشفّرًا بهذه الخزنة.", "err"); });
     });
   })();
 
