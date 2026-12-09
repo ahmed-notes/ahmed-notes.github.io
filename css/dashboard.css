@@ -106,3 +106,8 @@ section.dash-sec{content-visibility:auto;contain-intrinsic-size:auto 420px}
 body.compact .post{padding:10px 12px}
 body.compact .plat,body.compact .kpis li{padding:10px}
 body.compact .posts{gap:10px}
+
+/* Round 15: sparkline */
+.spark-row{display:flex;align-items:flex-end;gap:14px;margin:4px 0 10px;flex-wrap:wrap}
+.sparkline{display:flex;align-items:flex-end;gap:3px;height:30px}
+.sp-bar{width:10px;border-radius:3px;background:linear-gradient(180deg,#06b6d4,#7c3aed);display:inline-block}
