@@ -29,7 +29,7 @@
   </div>
 </header>
 
-<main class="dash" id="dash">
+<main class="dash" id="dash" tabindex="-1">
   <div class="wrap">
     <div class="dash-head">
       <div>
@@ -38,8 +38,10 @@
       </div>
       <p class="muted updated" id="updated" role="status">جارٍ تحميل البيانات…</p>
       <p class="muted" id="lastPost"></p>
+      <p class="muted" id="dataRange"></p>
       <div class="spark-row"><div class="sparkline" id="sparkline"></div><span class="muted" id="streak"></span><span class="muted" id="todaySch"></span><span class="muted" id="hiddenCount"></span></div>
         <p class="muted tick" id="lastCheck"></p>
+        <button class="btn ghost copy-btn" id="refreshBtn" type="button">تحديث</button>
         <button class="btn ghost copy-btn" id="copyBtn" type="button">نسخ ملخص</button>
         <button class="btn ghost copy-btn" id="exportJson" type="button">تصدير JSON</button>
         <button class="btn ghost copy-btn" id="exportCsv" type="button">تصدير CSV</button>
