@@ -111,3 +111,12 @@ body.compact .posts{gap:10px}
 .spark-row{display:flex;align-items:flex-end;gap:14px;margin:4px 0 10px;flex-wrap:wrap}
 .sparkline{display:flex;align-items:flex-end;gap:3px;height:30px}
 .sp-bar{width:10px;border-radius:3px;background:linear-gradient(180deg,#06b6d4,#7c3aed);display:inline-block}
+
+/* Round 16: staggered fade-in + err copy */
+.dash-sec{animation:secIn .4s ease both}
+.dash-sec:nth-of-type(2){animation-delay:.05s}
+.dash-sec:nth-of-type(3){animation-delay:.1s}
+.dash-sec:nth-of-type(4){animation-delay:.15s}
+@keyframes secIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.post:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:14px}
+.err-copy{position:static;margin-top:8px;font-size:.8rem}
