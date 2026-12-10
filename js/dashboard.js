@@ -148,6 +148,14 @@
     var kids = [head, chipsBox];
     if (p.reason) kids.push(h("p", { class: "fail-reason", text: p.reason }));
     if (p.message) kids.push(h("p", { class: "fail-reason", text: p.message }));
+    if (p.reason || p.message) {
+      var errTxt = (p.reason || p.message) + (p.ts ? " (" + p.ts + ")" : "");
+      var cp = h("button", { type: "button", class: "post-link err-copy", text: "نسخ الخطأ", title: "نسخ نص الخطأ" });
+      cp.addEventListener("click", function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(errTxt).then(function () { cp.textContent = "نُسخ ✓"; setTimeout(function () { cp.textContent = "نسخ الخطأ"; }, 1200); });
+      });
+      kids.push(cp);
+    }
     if (p.ts) {
       var relTs = relOf(p.ts);
       kids.push(h("p", { class: "err-when", text: p.ts + (relTs ? " (" + relTs + ")" : "") }));
@@ -357,6 +365,16 @@
         lp.textContent = "آخر منشور: " + (newest.title || newest.id || "") + (rel3 ? " (" + rel3 + ")" : "");
       } else lp.textContent = "";
     }
+    var rng = $("#dataRange");
+    if (rng) {
+      var dates = pub.map(function (p) { try { return new Date(p.date); } catch (e) { return null; } }).filter(function (d3) { return d3 && !isNaN(d3); });
+      if (dates.length) {
+        var mn = new Date(Math.min.apply(null, dates)), mx2 = new Date(Math.max.apply(null, dates));
+        var fmt = function (d4) { return d4.toLocaleDateString("ar", { day: "numeric", month: "numeric" }); };
+        rng.textContent = "فترة المنشورات: " + fmt(mn) + " – " + fmt(mx2);
+      } else rng.textContent = "";
+    }
+
     var fs = $("#filterStatus");
     if (fs) {
       var vis = pub.filter(kindMatch).filter(platMatch).filter(titleMatch).filter(todayMatch).length;
@@ -594,6 +612,22 @@
   }
 
   var sb3 = $("#dashSearch"); if (sb3) sb3.setAttribute("aria-keyshortcuts", "/");
+
+  var refBtn = $("#refreshBtn");
+  if (refBtn) refBtn.addEventListener("click", loadTick);
+
+  /* تنقل بلوحة المفاتيح بين البطاقات (j/k) */
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || "")) return;
+    if (e.key !== "j" && e.key !== "k" && e.key !== "م" && e.key !== "ل") return;
+    var cards = $$(".post");
+    if (!cards.length) return;
+    var cur = cards.indexOf(document.activeElement);
+    var next = e.key === "j" || e.key === "م" ? (cur < 0 ? 0 : Math.min(cards.length - 1, cur + 1)) : (cur < 0 ? cards.length - 1 : Math.max(0, cur - 1));
+    cards[next].setAttribute("tabindex", "-1");
+    cards[next].focus();
+  });
 
   readHash();
 
