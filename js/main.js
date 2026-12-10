@@ -440,28 +440,41 @@
 
     $("#encForm").addEventListener("submit", function (e) {
       e.preventDefault();
-      var st = $("#encStat"), f = $("#encFile").files[0], p1 = pw.value, p2 = $("#encPw2").value;
-      if (!f) return;
+      var st = $("#encStat"), files = Array.prototype.slice.call($("#encFile").files), p1 = pw.value, p2 = $("#encPw2").value;
+      if (!files.length) return;
       if (p1 !== p2) return stat(st, "كلمتا السر غير متطابقتين.", "err");
       if (p1.length < 10) return stat(st, "كلمة السر قصيرة.", "err");
-      if (f.size > MAX) return stat(st, "الملف أكبر من 50 ميجا.", "err");
-      stat(st, "جارٍ التشفير...");
+      for (var fi = 0; fi < files.length; fi++) {
+        if (files[fi].size > MAX) return stat(st, "الملف " + files[fi].name + " أكبر من 50 ميجا.", "err");
+      }
       var encBtn = $("#encForm button[type=submit], #encForm .btn");
       if (encBtn) encBtn.disabled = true;
       var unlock = function () { if (encBtn) encBtn.disabled = false; };
-      var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-      Promise.all([readBuf(f), key(p1, salt, ["encrypt"])]).then(function (r) {
-        var meta = te.encode(JSON.stringify({ n: f.name, t: f.type })), data = new Uint8Array(r[0]);
-        var plain = new Uint8Array(2 + meta.length + data.length);
-        plain[0] = meta.length >> 8; plain[1] = meta.length & 255; plain.set(meta, 2); plain.set(data, 2 + meta.length);
-        return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv, additionalData: new Uint8Array(MAGIC) }, r[1], plain);
-      }).then(function (ct) {
-        save(new Blob([new Uint8Array(MAGIC), salt, iv, ct], { type: "application/octet-stream" }), f.name + ".enc");
-        unlock();
-        stat(st, "تم. حمّل الملف " + f.name + ".enc واحفظه عندك. احفظ كلمة السر أيضًا.", "ok");
-        toast("تم تشفير الملف");
-        $("#encForm").reset(); bar.style.width = "0";
-      }, function () { unlock(); stat(st, "تعذّر التشفير.", "err"); });
+      var doneNames = [], idx = 0;
+      function encOne() {
+        if (idx >= files.length) {
+          unlock();
+          stat(st, "تم تشفير " + doneNames.length + (doneNames.length === 1 ? " ملف" : " ملفات") + ": " + doneNames.join("، ") + ". احفظ كلمة السر أيضًا.", "ok");
+          toast("تم تشفير " + doneNames.length + (doneNames.length === 1 ? " ملف" : " ملفات"));
+          $("#encForm").reset(); bar.style.width = "0";
+          return;
+        }
+        var f = files[idx];
+        stat(st, files.length > 1 ? "جارٍ التشفير " + (idx + 1) + " من " + files.length + "..." : "جارٍ التشفير...");
+        idx++;
+        var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+        Promise.all([readBuf(f), key(p1, salt, ["encrypt"])]).then(function (r) {
+          var meta = te.encode(JSON.stringify({ n: f.name, t: f.type })), data = new Uint8Array(r[0]);
+          var plain = new Uint8Array(2 + meta.length + data.length);
+          plain[0] = meta.length >> 8; plain[1] = meta.length & 255; plain.set(meta, 2); plain.set(data, 2 + meta.length);
+          return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv, additionalData: new Uint8Array(MAGIC) }, r[1], plain);
+        }).then(function (ct) {
+          save(new Blob([new Uint8Array(MAGIC), salt, iv, ct], { type: "application/octet-stream" }), f.name + ".enc");
+          doneNames.push(f.name + ".enc");
+          setTimeout(encOne, 600);
+        }, function () { unlock(); stat(st, "تعذّر تشفير " + f.name + ".", "err"); });
+      }
+      encOne();
     });
     function lock() {
       urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = [];
